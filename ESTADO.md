@@ -1,0 +1,63 @@
+# ESTADO ATUAL — SENTINEL
+
+**Atualizado:** 2026-12-07 (sessão no PC do trabalho)
+**Versão:** `0.1.2-alpha.1`
+**Branch:** `master`
+**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`
+**GitHub:** a configurar nesta sessão (remote `origin`).
+
+## O que está pronto
+
+- Pacote modular `sentinel_app/` (core, platform, tools, ai, game, ui).
+- Interface Tkinter escura/tecnológica: barra lateral, medidores de CPU/RAM,
+  título do Windows escuro, rolagem própria e placeholder.
+- Frase "Tudo roda no seu PC" removida da interface, onboarding e docs.
+- Auditoria em `%USERPROFILE%\Sentinel\auditoria.jsonl` + comando `auditoria`.
+- Fallback amigável quando o modelo do Ollama não está instalado.
+- Config migrado (`schema_version: 2`), versão unificada.
+- 13 testes automatizados passando.
+- Entrega portátil em `C:\Users\COORD\Documents\Sentinel_para_levar`
+  (zip completo + bundle Git + LEIA-ME).
+
+## Pendente imediato
+
+- **Interface:** Jonatha **não gostou** da UI atual. Quer algo **mais tecnológico**.
+  Ele pediu para **não alterar agora**; a próxima atualização deve focar nisso.
+  Não mexer na UI até ele pedir.
+- Configurar GitHub privado, subir o repositório e manter `origin` sincronizado.
+- Alpha 0.2 (quando ele autorizar): abstração multi-provedor de IA e memória/contexto.
+
+## Preferências do usuário
+
+- Respostas curtas, sem textão.
+- Confirmação visual (antes/depois) a cada mudança.
+- Não inventar integrações nem prometer acesso grátis a serviços pagos.
+- Nunca armazenar senha do Windows em texto puro.
+
+## Como rodar
+
+```bat
+cd C:\Sentinel2
+python sentinel.py
+```
+
+Dependências: `pip install -r requirements.txt`.
+Testes: `python -m unittest discover -s tests -v`.
+
+## Como continuar em outro PC
+
+1. Instalar Python 3.10+ e OpenCode Desktop.
+2. `git clone <url-do-repositorio> Sentinel2`
+3. `cd Sentinel2`
+4. `pip install -r requirements.txt`
+5. `python sentinel.py`
+
+Ao abrir o OpenCode na pasta clonada, ler este arquivo primeiro.
+
+## Histórico recente
+
+- `b86bcf7` — remove "no seu PC" dos textos de onboarding, docstring e README.
+- `6bdcd12` — interface escura/tecnológica, título escuro, rolagem própria.
+- `9bdf948` — corrige aviso de IA nas boas-vindas.
+- `6ff83cc` — Alpha 0.1: pacote modular, auditoria, correções e testes.
+- `bcd7888` — baseline do estado encontrado.
