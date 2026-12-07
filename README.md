@@ -1,6 +1,6 @@
 # SENTINEL
 
-Assistente pessoal local para Windows. Roda no seu PC, na bandeja do sistema, com
+Assistente pessoal local para Windows, na bandeja do sistema, com
 interface própria e ferramentas de sistema, busca na web e integração opcional com
 modelos locais via Ollama.
 

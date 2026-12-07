@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Cérebro local: fala com o Ollama (modelo open source rodando no SEU PC) e captura a tela em memória."""
+"""Cérebro local: fala com o Ollama (modelo open source rodando localmente) e captura a tela em memória."""
 import base64, io, time
 
 _cache = {"t": 0.0, "v": None}

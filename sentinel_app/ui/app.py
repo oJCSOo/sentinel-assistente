@@ -708,7 +708,7 @@ class App:
     def _inicio(self):
         time.sleep(0.5)
         if not self.perfil["nome"]:
-            self.dizer("Oi! Eu sou o Sentinel, seu assistente local. Tudo que eu faço roda aqui no seu PC.\n"
+            self.dizer("Oi! Eu sou o Sentinel, seu assistente local.\n"
                        "Como posso te chamar?")
             self.aguardando = self._receber_nome
             return
@@ -718,7 +718,7 @@ class App:
         self.perfil["nome"] = txt.strip().split("\n")[0][:30].title()
         nucleo.salvar_perfil(self.perfil)
         self.dizer(f"Prazer, {self.perfil['nome']}! Posso registrar quais programas você mais usa (só o nome do "
-                   "programa e o tempo, guardado só no seu PC)? Com isso eu te dou dicas, novidades e aviso quando "
+                   "programa e o tempo, guardado só aqui)? Com isso eu te dou dicas, novidades e aviso quando "
                    "abrir algo que eu possa ajudar. Você desliga quando quiser ('registro off'). (sim / não)")
         self.aguardando = self._receber_consentimento
         return True
