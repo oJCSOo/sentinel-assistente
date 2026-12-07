@@ -48,16 +48,31 @@ Ficam em `%USERPROFILE%\Sentinel` (fora do repositório):
 - `cache/` — miniaturas
 - `sentinel.log` — erros
 
-## Levar para outro PC
+## Sincronizar entre PCs (GitHub)
 
-O projeto inteiro fica em `C:\Sentinel2` (código + histórico Git). Duas formas:
+Repositório privado: `https://github.com/oJCSOo/sentinel-assistente`
 
-1. **Zip completo** — copie `Sentinel_0.1.2-alpha.1_completo.zip` para pendrive/OneDrive
-   e extraia no outro PC. O `.git` vai junto, então todas as versões continuam lá.
-2. **Git bundle** — `Sentinel_historico.bundle` contém todos os commits e tags.
-   No outro PC: `git clone Sentinel_historico.bundle Sentinel2`.
+No PC de casa:
 
-Os dados pessoais em `%USERPROFILE%\Sentinel` são criados sozinhos no primeiro uso.
+```bat
+git clone https://github.com/oJCSOo/sentinel-assistente Sentinel2
+cd Sentinel2
+pip install -r requirements.txt
+python sentinel.py
+```
+
+Para enviar mudanças:
+
+```bat
+git add -A
+git commit -m "descreva a mudanca"
+git push
+```
+
+O agente lê `AGENTS.md` e `ESTADO.md` ao abrir a pasta do projeto.
+
+Alternativa offline: `Sentinel_0.1.2-alpha.1_completo.zip` e
+`Sentinel_historico.bundle` em `C:\Users\COORD\Documents\Sentinel_para_levar`.
 
 ## Comandos principais
 

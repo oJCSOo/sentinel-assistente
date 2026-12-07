@@ -4,7 +4,7 @@
 **Versão:** `0.1.2-alpha.1`
 **Branch:** `master`
 **Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`
-**GitHub:** a configurar nesta sessão (remote `origin`).
+**GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
 
 ## O que está pronto
 
@@ -24,8 +24,14 @@
 - **Interface:** Jonatha **não gostou** da UI atual. Quer algo **mais tecnológico**.
   Ele pediu para **não alterar agora**; a próxima atualização deve focar nisso.
   Não mexer na UI até ele pedir.
-- Configurar GitHub privado, subir o repositório e manter `origin` sincronizado.
 - Alpha 0.2 (quando ele autorizar): abstração multi-provedor de IA e memória/contexto.
+
+## Fluxo de continuidade
+
+- `AGENTS.md` manda ler este arquivo no início de cada sessão.
+- Ao ouvir "continuar depois", "em outro lugar" ou similar: atualizar este estado,
+  rodar testes, `git add -A && git commit` e `git push`.
+- Abrir o OpenCode na pasta do projeto (`Sentinel2`) para carregar o `AGENTS.md`.
 
 ## Preferências do usuário
 
