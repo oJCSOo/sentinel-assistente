@@ -52,12 +52,27 @@ Ficam em `%USERPROFILE%\Sentinel` (fora do repositório):
 
 Repositório privado: `https://github.com/oJCSOo/sentinel-assistente`
 
-No PC de casa:
+### Primeira vez em um PC novo
+
+Confirme a identidade e deixe o script preparar tudo:
 
 ```bat
 git clone https://github.com/oJCSOo/sentinel-assistente Sentinel2
 cd Sentinel2
-pip install -r requirements.txt
+python scripts\verificar_identidade.py
+powershell -ExecutionPolicy Bypass -File scripts\pc_novo.ps1
+```
+
+O `pc_novo.ps1` instala Git e GitHub CLI se faltarem, conecta a conta,
+baixa/atualiza o projeto, instala dependências, roda os testes e abre o Sentinel.
+**Nada é feito antes da senha de identidade ser confirmada.**
+
+A senha não fica salva: `security/identidade.json` guarda apenas o hash
+PBKDF2-HMAC-SHA256. Para trocar: `python scripts\definir_senha.py`.
+
+### Uso normal
+
+```bat
 python sentinel.py
 ```
 
@@ -71,7 +86,7 @@ git push
 
 O agente lê `AGENTS.md` e `ESTADO.md` ao abrir a pasta do projeto.
 
-Alternativa offline: `Sentinel_0.1.2-alpha.1_completo.zip` e
+Alternativa offline: `Sentinel_0.1.3-alpha.1_completo.zip` e
 `Sentinel_historico.bundle` em `C:\Users\COORD\Documents\Sentinel_para_levar`.
 
 ## Comandos principais

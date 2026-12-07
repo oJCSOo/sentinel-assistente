@@ -2,6 +2,17 @@
 
 Todas as mudanças relevantes do Sentinel. Formato baseado em Keep a Changelog.
 
+## [0.1.3-alpha.1] - 2026-12-07
+
+### Continuidade e seguranca
+- Confirmacao de identidade por senha: guarda apenas hash PBKDF2-HMAC-SHA256
+  (600 mil iteracoes + salt). A senha em texto puro nunca e gravada.
+- Token de sessao de 15 minutos em `security/.verificado` (fora do Git).
+- `scripts/pc_novo.ps1`: prepara um PC novo em 7 passos, e so depois da
+  identidade confirmada (programas, GitHub, clone, dependencias, testes, abrir).
+- `scripts/abrir_sentinel.ps1`: abre o Sentinel sem morrer junto com o terminal.
+- `AGENTS.md` agora exige a confirmacao de identidade antes de agir em PC novo.
+
 ## [0.1.2-alpha.1] — 2026-12-07
 
 ### Interface

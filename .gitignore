@@ -16,3 +16,6 @@ venv/
 # Dados locais / logs
 *.log
 backups/
+
+# Identidade (token temporario)
+security/.verificado

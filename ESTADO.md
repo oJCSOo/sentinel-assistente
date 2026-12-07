@@ -1,13 +1,18 @@
 # ESTADO ATUAL — SENTINEL
 
 **Atualizado:** 2026-12-07 (sessão no PC do trabalho)
-**Versão:** `0.1.2-alpha.1`
+**Versão:** `0.1.3-alpha.1`
 **Branch:** `master`
-**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`
+**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`
 **GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
 
 ## O que está pronto
 
+- **Confirmação de identidade por senha** (`security/identidade.json`, só hash PBKDF2
+  com 600 mil iterações; token temporário de 15 min em `security/.verificado`).
+- **`scripts/pc_novo.ps1`**: prepara PC novo em 7 passos (identidade → programas →
+  GitHub → clone → dependências → testes → abrir o Sentinel). Testado ponta a ponta.
+- `scripts/abrir_sentinel.ps1`: abre o Sentinel desacoplado do terminal.
 - Pacote modular `sentinel_app/` (core, platform, tools, ai, game, ui).
 - Interface Tkinter escura/tecnológica: barra lateral, medidores de CPU/RAM,
   título do Windows escuro, rolagem própria e placeholder.
@@ -18,6 +23,7 @@
 - 13 testes automatizados passando.
 - Entrega portátil em `C:\Users\COORD\Documents\Sentinel_para_levar`
   (zip completo + bundle Git + LEIA-ME).
+
 
 ## Pendente imediato
 
@@ -32,6 +38,21 @@
 - Ao ouvir "continuar depois", "em outro lugar" ou similar: atualizar este estado,
   rodar testes, `git add -A && git commit` e `git push`.
 - Abrir o OpenCode na pasta do projeto (`Sentinel2`) para carregar o `AGENTS.md`.
+
+## PC novo (pedido do Jonatha)
+
+Quando ele disser "estou em um PC novo":
+
+1. Pedir a senha e rodar `python scripts\verificar_identidade.py`.
+2. Confirmar com `python scripts\checar_identidade.py` (precisa dizer `OK`).
+3. Só então rodar `powershell -ExecutionPolicy Bypass -File scripts\pc_novo.ps1`.
+4. Mostrar o resultado e abrir o Sentinel para ele ver.
+
+Sem `OK` na identidade, **nada** é instalado, clonado ou aberto.
+
+> A senha atual é curta. Recomendar `python scripts\definir_senha.py` com uma
+> frase longa (12+ caracteres), porque o hash fica no repositório privado.
+
 
 ## Preferências do usuário
 

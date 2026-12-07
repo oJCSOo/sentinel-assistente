@@ -1,0 +1,7 @@
+{
+  "algoritmo": "pbkdf2_hmac_sha256",
+  "iteracoes": 600000,
+  "salt": "5t5+pypN2T21LzA0IZeo/A==",
+  "hash": "xxFFNrZ2HFRfWd+q+QgK+sLBaSpytf1KaVrtZMBvH1M=",
+  "criado": "2026-12-07"
+}

@@ -17,6 +17,17 @@
 - Se o usuário mudar de PC, o clone do GitHub + `ESTADO.md` são a fonte da verdade.
   Não dependa do histórico do chat.
 
+## Identidade antes de agir em PC novo
+
+- Se o usuário disser "estou em um PC novo", "troquei de computador" ou equivalente,
+  **não instale, não clone, não abra nada antes de confirmar a identidade**.
+- Confirmação: `python scripts\verificar_identidade.py` (senha) → cria token de 15 min.
+  Conferir depois com `python scripts\checar_identidade.py`.
+- Só com `OK` do `checar_identidade.py` rode `scripts\pc_novo.ps1`.
+- A senha fica guardada **apenas como hash PBKDF2** em `security/identidade.json`
+  (repositório privado). Nunca gravar a senha em texto puro em arquivo, log ou commit.
+- Para trocar a senha: `python scripts\definir_senha.py`.
+
 ## Verificação antes de afirmar que está pronto
 
 - Testes: `python -m unittest discover -s tests`
