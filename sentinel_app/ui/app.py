@@ -511,9 +511,14 @@ class App:
         top = self._top_apps(7, 3)
         if top:
             L.append("Mais usados em 7 dias: " + ", ".join(f"{n} ({fmt_tempo(s)})" for n, s in top))
-        ia = cerebro.status(self.cfg)
-        L.append("IA local: " + (f"ligada ({self.cfg['ia']['modelo_texto']})" if ia["ok"]
-                                 else "desligada — funciono no modo comandos (digite 'ia')"))
+        if ia.texto_disponivel(self.cfg, cerebro):
+            estado_ia = f"IA local: pronta ({self.cfg['ia']['modelo_texto']})"
+        elif cerebro.status(self.cfg)["ok"]:
+            estado_ia = (f"IA local: Ollama ativo, mas falta o modelo {self.cfg['ia']['modelo_texto']} "
+                         "(digite 'ia')")
+        else:
+            estado_ia = "IA local: desligada — funciono no modo comandos (digite 'ia')"
+        L.append(estado_ia)
         self.dizer("\n".join(L))
         if self.minimizado:
             self.perguntar(APP, f"{saudacao()}, {nome}! Sentinel online.", [("Abrir", "abrir")],
