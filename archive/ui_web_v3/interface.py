@@ -98,7 +98,7 @@ textarea{flex:1;resize:none;border:0;outline:0;background:none;color:var(--txt);
  <div class="meters"><div class="bar"><span>CPU</span><i><b id="mc" style="width:0"></b></i><em id="tc">0%</em></div><div class="bar"><span>RAM</span><i><b id="mr" style="width:0"></b></i><em id="tr">0%</em></div></div>
 </aside>
 <main>
- <header><h1>Conversa<small>Tudo roda no seu PC</small></h1><span id="pill"></span></header>
+ <header><h1>Conversa<small>sessao local</small></h1><span id="pill"></span></header>
  <div id="chat"></div>
  <footer>
   <div class="sug"><button onclick="pre('pesquisar ')">Pesquisar</button><button onclick="pre('imagens ')">Imagens</button><button onclick="pre('noticias ')">Notícias</button><button onclick="pre('abrir ')">Abrir</button><button onclick="enviar('sobre')">Sobre</button></div>

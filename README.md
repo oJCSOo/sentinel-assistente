@@ -4,7 +4,7 @@ Assistente pessoal local para Windows. Roda no seu PC, na bandeja do sistema, co
 interface própria e ferramentas de sistema, busca na web e integração opcional com
 modelos locais via Ollama.
 
-**Versão:** `0.1.0-alpha.1` · **Interface oficial:** Tkinter (`sentinel_app/ui/app.py`)
+**Versão:** `0.1.2-alpha.1` · **Interface oficial:** Tkinter (`sentinel_app/ui/app.py`)
 
 ## Como rodar
 
@@ -47,6 +47,17 @@ Ficam em `%USERPROFILE%\Sentinel` (fora do repositório):
 - `relatorios/` — diagnósticos
 - `cache/` — miniaturas
 - `sentinel.log` — erros
+
+## Levar para outro PC
+
+O projeto inteiro fica em `C:\Sentinel2` (código + histórico Git). Duas formas:
+
+1. **Zip completo** — copie `Sentinel_0.1.2-alpha.1_completo.zip` para pendrive/OneDrive
+   e extraia no outro PC. O `.git` vai junto, então todas as versões continuam lá.
+2. **Git bundle** — `Sentinel_historico.bundle` contém todos os commits e tags.
+   No outro PC: `git clone Sentinel_historico.bundle Sentinel2`.
+
+Os dados pessoais em `%USERPROFILE%\Sentinel` são criados sozinhos no primeiro uso.
 
 ## Comandos principais
 

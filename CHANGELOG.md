@@ -2,6 +2,30 @@
 
 Todas as mudanças relevantes do Sentinel. Formato baseado em Keep a Changelog.
 
+## [0.1.2-alpha.1] — 2026-12-07
+
+### Interface
+- Tema mais escuro e tecnológico: fundo quase preto, acento ciano neon,
+  tipografia mono nos rótulos e linha de acento no topo.
+- Removida a frase "Tudo roda no seu PC" de toda a interface.
+- Subtítulo passou a "// sessão local"; borda do campo acende ao focar.
+- Barra de título do Windows escura (DWM), combinando com o tema.
+- Rolagem própria, fina e escura (substitui a barra branca nativa).
+- Placeholder do campo só desaparece quando a pessoa começa a digitar.
+
+## [0.1.1-alpha.1] — 2026-12-07
+
+### Interface (prioridade máxima)
+- Layout redesenhado: barra lateral com ações rápidas (Diagnóstico, Processos,
+  Novidades, Meus apps, Limpar PC, Permissões, Auditoria, Ajuda).
+- Cartão "Este PC" com medidores visuais de CPU e RAM.
+- Cabeçalho novo com indicador online; conversa em blocos com rótulos.
+- Campo de mensagem com placeholder e botão estilizado; dicas de teclado.
+- Janela maior (1120x740) e centralizada.
+
+### Alterado
+- Versão para `0.1.1-alpha.1`.
+
 ## [0.1.0-alpha.1] — 2026-12-07
 
 ### Adicionado

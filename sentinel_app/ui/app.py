@@ -20,8 +20,20 @@ from ..core import audit
 from ..core import (APP, VERSAO, norm, log, saudacao, nivel, fmt_tempo, hoje, NIVEIS,
                     PERMISSOES_DESC, PASTA, ARQ_CONFIG, PASTA_CACHE, ARQ_LOG, PORTA_INSTANCIA)
 
-BG, PAINEL, CARD, CIANO = "#0b0f14", "#121923", "#17212d", "#00e5ff"
-TXT, MUTED, ALERTA, ERRO = "#d6e2ee", "#7f93a8", "#ffb454", "#ff6b6b"
+BG = "#03060a"
+SIDE = "#05090f"
+PAINEL = "#04080d"
+CARD = "#0a121b"
+LINE = "#101d2b"
+HOVER = "#0b1723"
+CIANO = "#00e5ff"
+CIANO2 = "#5eead4"
+TXT = "#dbe7f3"
+MUTED = "#647d94"
+ALERTA = "#f5b942"
+ERRO = "#ff5f6d"
+OK = "#22c55e"
+PLACEHOLDER = "Escreva um comando ou peça algo…"
 SIM = {"sim", "s", "yes", "y", "claro", "pode", "ok", "confirmo", "bora"}
 NAO = {"nao", "n", "no", "cancelar", "cancela", "agora nao"}
 CMDS = ["pesquisar", "pesquisa", "busca", "buscar", "procura", "procurar", "imagem", "imagens", "foto", "fotos",
@@ -76,8 +88,8 @@ class App:
 
         self.root = tk.Tk()
         self.root.title(f"{APP} {VERSAO}")
-        self.root.geometry("920x640")
-        self.root.minsize(600, 420)
+        self.root.geometry("1120x740")
+        self.root.minsize(860, 560)
         self.root.configure(bg=BG)
         try:
             from PIL import ImageTk
@@ -86,6 +98,11 @@ class App:
         except Exception:
             pass
         self._montar_ui()
+        self.root.update_idletasks()
+        x = max(0, (self.root.winfo_screenwidth() - 1120) // 2)
+        y = max(0, (self.root.winfo_screenheight() - 740) // 2 - 30)
+        self.root.geometry(f"1120x740+{x}+{y}")
+        self._barra_titulo_escura()
         self._iniciar_tray()
         self.root.protocol("WM_DELETE_WINDOW", self.fechar_janela)
         busca.limpar_cache()
@@ -101,62 +118,265 @@ class App:
 
     # ================= interface =================
     def _montar_ui(self):
-        topo = tk.Frame(self.root, bg=BG)
-        topo.pack(fill="x", padx=16, pady=(12, 4))
-        logo = tk.Canvas(topo, width=38, height=38, bg=BG, highlightthickness=0)
-        logo.create_oval(2, 2, 36, 36, outline=CIANO, width=3)
-        logo.create_oval(12, 12, 26, 26, outline=CIANO, width=2)
-        logo.create_oval(17, 17, 21, 21, fill=CIANO, outline=CIANO)
+        raiz = tk.Frame(self.root, bg=BG)
+        raiz.pack(fill="both", expand=True)
+
+        # ---------- barra lateral ----------
+        side = tk.Frame(raiz, bg=SIDE, width=236)
+        side.pack(side="left", fill="y")
+        side.pack_propagate(False)
+        tk.Frame(raiz, bg=LINE, width=1).pack(side="left", fill="y")
+
+        marca = tk.Frame(side, bg=SIDE)
+        marca.pack(fill="x", padx=18, pady=(22, 18))
+        logo = tk.Canvas(marca, width=42, height=42, bg=SIDE, highlightthickness=0)
+        logo.create_oval(2, 2, 40, 40, outline=CIANO, width=3)
+        logo.create_oval(13, 13, 29, 29, outline=CIANO, width=2)
+        logo.create_oval(18, 18, 24, 24, fill=CIANO, outline=CIANO)
         logo.pack(side="left")
-        tit = tk.Frame(topo, bg=BG)
-        tit.pack(side="left", padx=10)
-        tk.Label(tit, text="SENTINEL", fg=CIANO, bg=BG, font=("Segoe UI", 16, "bold")).pack(anchor="w")
-        self.sub = tk.Label(tit, text=f"{VERSAO} · tudo roda no seu PC", fg=MUTED, bg=BG, font=("Segoe UI", 9))
+        tit = tk.Frame(marca, bg=SIDE)
+        tit.pack(side="left", padx=(11, 0))
+        tk.Label(tit, text="SENTINEL", fg=TXT, bg=SIDE, font=("Segoe UI", 15, "bold")).pack(anchor="w")
+        self.sub = tk.Label(tit, text=VERSAO, fg=MUTED, bg=SIDE, font=("Segoe UI", 9))
         self.sub.pack(anchor="w")
-        dir_ = tk.Frame(topo, bg=BG)
-        dir_.pack(side="right")
-        self.lbl_obs = tk.Label(dir_, text="", fg=ERRO, bg=BG, font=("Segoe UI", 9, "bold"))
+
+        tk.Label(side, text="AÇÕES RÁPIDAS", fg=MUTED, bg=SIDE,
+                 font=("Consolas", 8, "bold")).pack(anchor="w", padx=20, pady=(2, 6))
+        for icone, rotulo, cmd in (
+                ("◈", "Diagnóstico", "diagnostico"),
+                ("▤", "Processos", "processos"),
+                ("✦", "Novidades", "noticias"),
+                ("▦", "Meus apps", "apps"),
+                ("⌫", "Limpar PC", "limpar temporarios"),
+                ("⚿", "Permissões", "permissao"),
+                ("◷", "Auditoria", "auditoria"),
+                ("?", "Ajuda", "ajuda")):
+            self._nav_botao(side, icone, rotulo, cmd)
+
+        tk.Frame(side, bg=SIDE).pack(fill="both", expand=True)
+
+        card = tk.Frame(side, bg=CARD, highlightbackground=LINE, highlightthickness=1)
+        card.pack(fill="x", padx=14, pady=(0, 14))
+        tk.Label(card, text="ESTE PC", fg=MUTED, bg=CARD,
+                 font=("Consolas", 8, "bold")).pack(anchor="w", padx=12, pady=(10, 6))
+        self.bar_cpu = self._medidor(card, "CPU")
+        self.bar_ram = self._medidor(card, "RAM")
+        self.status = tk.Label(card, text="local · online", fg=OK, bg=CARD,
+                               font=("Consolas", 8))
+        self.status.pack(anchor="w", padx=12, pady=(6, 10))
+
+        # ---------- área principal ----------
+        main = tk.Frame(raiz, bg=BG)
+        main.pack(side="left", fill="both", expand=True)
+
+        tk.Frame(main, bg=CIANO, height=1).pack(fill="x", padx=24, pady=(14, 0))
+
+        header = tk.Frame(main, bg=BG)
+        header.pack(fill="x", padx=24, pady=(18, 6))
+        hl = tk.Frame(header, bg=BG)
+        hl.pack(side="left")
+        tk.Label(hl, text="Conversa", fg=TXT, bg=BG, font=("Segoe UI", 18, "bold")).pack(anchor="w")
+        tk.Label(hl, text="// sessão local", fg=MUTED, bg=BG,
+                 font=("Consolas", 9)).pack(anchor="w")
+        hr = tk.Frame(header, bg=BG)
+        hr.pack(side="right")
+        self.lbl_obs = tk.Label(hr, text="", fg=ERRO, bg=BG, font=("Segoe UI", 9, "bold"))
         self.lbl_obs.pack(anchor="e")
-        self.status = tk.Label(dir_, text="", fg="#8fa3b8", bg=BG, font=("Consolas", 10))
-        self.status.pack(anchor="e")
+        pilha = tk.Frame(hr, bg=BG)
+        pilha.pack(anchor="e", pady=(2, 0))
+        tk.Label(pilha, text="●", fg=OK, bg=BG, font=("Segoe UI", 9)).pack(side="left")
+        tk.Label(pilha, text="online", fg=MUTED, bg=BG, font=("Segoe UI", 9)).pack(side="left", padx=(3, 0))
 
-        chips = tk.Frame(self.root, bg=BG)
-        chips.pack(fill="x", padx=16, pady=(2, 4))
-        for rot, cmd in (("Diagnóstico", "diagnostico"), ("Processos", "processos"), ("Novidades", "noticias"),
-                         ("Meus apps", "apps"), ("Limpar PC", "limpar temporarios"), ("Ajuda", "ajuda")):
-            tk.Button(chips, text=rot, command=lambda c=cmd: self.rodar_comando(c), bg=CARD, fg=CIANO, bd=0,
-                      font=("Segoe UI", 9), padx=10, pady=3, cursor="hand2",
-                      activebackground="#223244", activeforeground=CIANO).pack(side="left", padx=(0, 6))
-
-        corpo = tk.Frame(self.root, bg=PAINEL)
-        corpo.pack(fill="both", expand=True, padx=16, pady=6)
-        sb = tk.Scrollbar(corpo)
-        sb.pack(side="right", fill="y")
-        self.chat = tk.Text(corpo, wrap="word", state="disabled", bg=PAINEL, fg=TXT, bd=0, padx=12, pady=10,
-                            font=("Segoe UI", 11), relief="flat", yscrollcommand=sb.set, cursor="arrow")
+        corpo = tk.Frame(main, bg=PAINEL, highlightbackground=LINE, highlightthickness=1)
+        corpo.pack(fill="both", expand=True, padx=24, pady=(6, 0))
+        self.rol = tk.Canvas(corpo, width=10, bg=PAINEL, highlightthickness=0, cursor="arrow")
+        self.rol.pack(side="right", fill="y", padx=(0, 4), pady=8)
+        self._rol_first, self._rol_last = 0.0, 1.0
+        self.rol_thumb = self.rol.create_rectangle(2, 8, 8, 40, fill="#1e3346", outline="")
+        self.chat = tk.Text(corpo, wrap="word", state="disabled", bg=PAINEL, fg=TXT, bd=0,
+                            padx=22, pady=16, font=("Segoe UI", 11), relief="flat",
+                            yscrollcommand=self._rolagem, cursor="arrow", insertbackground=CIANO,
+                            selectbackground="#0e3a45")
         self.chat.pack(side="left", fill="both", expand=True)
-        sb.config(command=self.chat.yview)
-        self.chat.tag_config("usuario", foreground=CIANO, justify="right", rmargin=8, spacing3=6)
-        self.chat.tag_config("sentinel", foreground=TXT, lmargin1=4, lmargin2=4, spacing3=8)
-        self.chat.tag_config("alerta", foreground=ALERTA, lmargin1=4, lmargin2=4, spacing3=8)
-        self.chat.tag_config("erro", foreground=ERRO, lmargin1=4, lmargin2=4, spacing3=8)
+        self.rol.bind("<Configure>", lambda e: self._desenhar_rolagem())
+        self.rol.bind("<Button-1>", self._rol_clique)
+        self.rol.bind("<B1-Motion>", self._rol_arrasto)
+        self.rol.bind("<Enter>", lambda e: self.rol.itemconfig(self.rol_thumb, fill="#2b4a5e"))
+        self.rol.bind("<Leave>", lambda e: self.rol.itemconfig(self.rol_thumb, fill="#1e3346"))
+        self.chat.tag_config("meta", foreground=MUTED, background=PAINEL,
+                             font=("Consolas", 8, "bold"), spacing1=6)
+        self.chat.tag_config("usuario", foreground="#eaffff", background="#0e3a45",
+                             justify="right", rmargin=8, spacing1=6, spacing3=8,
+                             lmargin1=40, lmargin2=40)
+        self.chat.tag_config("sentinel", foreground=TXT, background="#121d29",
+                             lmargin1=2, lmargin2=2, rmargin=40, spacing1=4, spacing3=10)
+        self.chat.tag_config("alerta", foreground=ALERTA, background="#2a2112",
+                             lmargin1=2, lmargin2=2, rmargin=40, spacing1=4, spacing3=10)
+        self.chat.tag_config("erro", foreground=ERRO, background="#2a1414",
+                             lmargin1=2, lmargin2=2, rmargin=40, spacing1=4, spacing3=10)
 
-        base = tk.Frame(self.root, bg=BG)
-        base.pack(fill="x", padx=16, pady=(0, 14))
-        self.entrada = tk.Entry(base, bg=PAINEL, fg="#ffffff", insertbackground=CIANO, bd=0,
+        base = tk.Frame(main, bg=BG)
+        base.pack(fill="x", padx=24, pady=(10, 6))
+        caixa = tk.Frame(base, bg=CARD, highlightbackground=LINE, highlightthickness=1)
+        caixa.pack(fill="x")
+        self.caixa = caixa
+        self.entrada = tk.Entry(caixa, bg=CARD, fg=MUTED, insertbackground=CIANO, bd=0,
                                 font=("Segoe UI", 12), relief="flat")
-        self.entrada.pack(side="left", fill="x", expand=True, ipady=9, padx=(0, 8))
-        tk.Button(base, text="Enviar", command=self.enviar, bg=CIANO, fg="#001018", bd=0,
-                  font=("Segoe UI", 10, "bold"), padx=16, pady=6, cursor="hand2").pack(side="right")
+        self.entrada.pack(side="left", fill="x", expand=True, ipady=12, padx=(16, 8))
+        self.botao_enviar = tk.Button(caixa, text="Enviar  ➤", command=self.enviar, bg=CIANO,
+                                      fg="#031014", bd=0, font=("Segoe UI", 10, "bold"),
+                                      padx=18, pady=9, cursor="hand2", activebackground=CIANO2,
+                                      activeforeground="#031014")
+        self.botao_enviar.pack(side="right", padx=8, pady=8)
+        self.botao_enviar.bind("<Enter>", lambda e: self.botao_enviar.config(bg=CIANO2))
+        self.botao_enviar.bind("<Leave>", lambda e: self.botao_enviar.config(bg=CIANO))
+
+        self._ph_ativo = True
+        self.entrada.insert(0, PLACEHOLDER)
+        self.entrada.bind("<FocusIn>", self._ph_entrar)
+        self.entrada.bind("<FocusOut>", self._ph_sair)
+        self.entrada.bind("<KeyPress>", self._ph_digitar)
         self.entrada.bind("<Return>", lambda e: self.enviar())
         self.entrada.bind("<Up>", lambda e: self._hist(-1))
         self.entrada.bind("<Down>", lambda e: self._hist(1))
+        tk.Label(base, text="Enter envia · ↑ ↓ histórico · feche a janela para ir à bandeja",
+                 fg=MUTED, bg=BG, font=("Segoe UI", 8)).pack(anchor="w", padx=4, pady=(5, 0))
         self.entrada.focus_set()
+
+    def _barra_titulo_escura(self):
+        """Deixa a barra de título do Windows no tom escuro (Win10/11)."""
+        if os.name != "nt":
+            return
+        try:
+            import ctypes
+            hwnd = ctypes.windll.user32.GetAncestor(self.root.winfo_id(), 2)  # GA_ROOT
+            ativo = ctypes.c_int(1)
+            for atributo in (20, 19):  # 20 = Win11/10 novo, 19 = Win10 antigo
+                try:
+                    if ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                            hwnd, atributo, ctypes.byref(ativo), ctypes.sizeof(ativo)) == 0:
+                        break
+                except Exception:
+                    continue
+        except Exception:
+            pass
+
+    def _nav_botao(self, pai, icone, rotulo, cmd):
+        f = tk.Frame(pai, bg=SIDE, cursor="hand2")
+        f.pack(fill="x", padx=12, pady=1)
+        ico = tk.Label(f, text=icone, fg=CIANO, bg=SIDE, font=("Segoe UI", 11), width=2)
+        ico.pack(side="left", padx=(8, 2), pady=7)
+        lbl = tk.Label(f, text=rotulo, fg=MUTED, bg=SIDE, font=("Segoe UI", 10), anchor="w")
+        lbl.pack(side="left", fill="x", expand=True, pady=7)
+
+        def entrar(_=None):
+            for w in (f, ico, lbl):
+                w.config(bg=HOVER)
+            lbl.config(fg=TXT)
+
+        def sair(_=None):
+            for w in (f, ico, lbl):
+                w.config(bg=SIDE)
+            lbl.config(fg=MUTED)
+
+        def clicar(_=None):
+            self.rodar_comando(cmd)
+
+        for w in (f, ico, lbl):
+            w.bind("<Enter>", entrar)
+            w.bind("<Leave>", sair)
+            w.bind("<Button-1>", clicar)
+        return f
+
+    def _medidor(self, pai, rotulo):
+        linha = tk.Frame(pai, bg=CARD)
+        linha.pack(fill="x", padx=12, pady=3)
+        tk.Label(linha, text=rotulo, fg=MUTED, bg=CARD, font=("Segoe UI", 9),
+                 width=4, anchor="w").pack(side="left")
+        cv = tk.Canvas(linha, height=6, bg=LINE, highlightthickness=0)
+        cv.pack(side="left", fill="x", expand=True, padx=(8, 0))
+        barra = cv.create_rectangle(0, 0, 0, 6, fill=CIANO, outline="")
+        return cv, barra
+
+    def _set_medidor(self, medidor, pct):
+        cv, barra = medidor
+        w = cv.winfo_width()
+        if w < 2:
+            return
+        cv.coords(barra, 0, 0, max(0, min(100, pct)) / 100.0 * w, 6)
+
+    # ---------- rolagem própria (fina e escura) ----------
+    def _rolagem(self, first, last):
+        self._rol_first, self._rol_last = float(first), float(last)
+        self._desenhar_rolagem()
+
+    def _desenhar_rolagem(self):
+        h = self.rol.winfo_height()
+        if h < 20:
+            return
+        if self._rol_last - self._rol_first >= 0.999:
+            self.rol.itemconfigure(self.rol_thumb, state="hidden")
+            return
+        self.rol.itemconfigure(self.rol_thumb, state="normal")
+        y1 = self._rol_first * h
+        y2 = self._rol_last * h
+        if y2 - y1 < 22:
+            y2 = y1 + 22
+        y1 = max(1, min(y1, h - 24))
+        y2 = min(h - 1, max(y2, y1 + 22))
+        self.rol.coords(self.rol_thumb, 2, y1, 8, y2)
+
+    def _rol_mover(self, y):
+        h = self.rol.winfo_height()
+        if h < 20:
+            return
+        alt = (self._rol_last - self._rol_first) * h
+        frac = (y - alt / 2) / max(1, h - alt)
+        self.chat.yview_moveto(max(0.0, min(1.0, frac)))
+
+    def _rol_clique(self, evento):
+        self._rol_mover(evento.y)
+
+    def _rol_arrasto(self, evento):
+        self._rol_mover(evento.y)
+
+    def _ph_entrar(self, _=None):
+        try:
+            self.caixa.config(highlightbackground=CIANO)
+        except Exception:
+            pass
+
+    def _ph_digitar(self, _=None):
+        """Some com o placeholder só quando a pessoa começa a digitar."""
+        if self._ph_ativo:
+            self.entrada.delete(0, "end")
+            self.entrada.config(fg=TXT)
+            self._ph_ativo = False
+
+    def _ph_sair(self, _=None):
+        try:
+            self.caixa.config(highlightbackground=LINE)
+        except Exception:
+            pass
+        self._ph_restaurar()
+
+    def _ph_restaurar(self):
+        if not self.entrada.get().strip():
+            self.entrada.delete(0, "end")
+            self.entrada.insert(0, PLACEHOLDER)
+            self.entrada.config(fg=MUTED)
+            self._ph_ativo = True
 
     def _escrever(self, texto, tag="sentinel"):
         t = self.chat
         t.config(state="normal")
-        t.insert("end", ("> " if tag == "usuario" else "") + texto + "\n", tag)
+        if tag == "usuario":
+            t.insert("end", "  " + texto + "  \n", tag)
+        else:
+            nome = {"sentinel": "SENTINEL", "alerta": "ALERTA", "erro": "ERRO"}.get(tag, "")
+            if nome:
+                t.insert("end", nome + "\n", "meta")
+            t.insert("end", "  " + texto + "  \n", tag)
         t.config(state="disabled")
         t.see("end")
 
@@ -164,16 +384,22 @@ class App:
         if self.historico:
             self.pos_hist = max(0, min(len(self.historico), self.pos_hist + d))
             self.entrada.delete(0, "end")
+            self.entrada.config(fg=TXT)
+            self._ph_ativo = False
             if self.pos_hist < len(self.historico):
                 self.entrada.insert(0, self.historico[self.pos_hist])
         return "break"
 
     def _atualizar_status(self):
-        if self.visivel:
-            try:
-                self.status.config(text=f"CPU {psutil.cpu_percent(None):.0f}%   RAM {psutil.virtual_memory().percent:.0f}%")
-            except Exception:
-                pass
+        try:
+            cpu = psutil.cpu_percent(None)
+            ram = psutil.virtual_memory().percent
+            self._set_medidor(self.bar_cpu, cpu)
+            self._set_medidor(self.bar_ram, ram)
+            cor = ERRO if ram >= 90 else ALERTA if ram >= 80 else OK
+            self.status.config(text=f"local · CPU {cpu:.0f}% · RAM {ram:.0f}%", fg=cor)
+        except Exception:
+            pass
         self.root.after(2000, self._atualizar_status)
 
     def _indicador(self, texto, cor=ERRO):
@@ -399,13 +625,19 @@ class App:
     def rodar_comando(self, cmd):
         self.entrada.delete(0, "end")
         self.entrada.insert(0, cmd)
+        self.entrada.config(fg=TXT)
+        self._ph_ativo = False
         self.enviar()
 
     def enviar(self):
+        if self._ph_ativo:
+            return
         texto = self.entrada.get().strip()
         self.entrada.delete(0, "end")
         if not texto:
+            self._ph_sair()
             return
+        self.root.after(60, self._ph_restaurar)
         self.historico.append(texto)
         self.pos_hist = len(self.historico)
         self._escrever(texto, "usuario")
