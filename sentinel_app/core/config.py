@@ -1,40 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Núcleo do Sentinel 2.0: caminhos, config, perfil, permissões e utilidades."""
-import os, json, datetime, threading, unicodedata
+"""Configuração persistente, perfil do usuário e utilidades de texto."""
+import datetime
+import json
+import os
+import threading
+import unicodedata
 
-APP = "Sentinel"
-VERSAO = "2.0 beta"
-PASTA = os.path.join(os.path.expanduser("~"), "Sentinel")
-ARQ_CONFIG = os.path.join(PASTA, "config.json")
-ARQ_PERFIL = os.path.join(PASTA, "perfil.json")
-ARQ_LOG = os.path.join(PASTA, "sentinel.log")
-PASTA_REL = os.path.join(PASTA, "relatorios")
-PASTA_CACHE = os.path.join(PASTA, "cache")
-PORTA_INSTANCIA = 47653
-NO_WINDOW = 0x08000000 if os.name == "nt" else 0
+from .paths import APP, VERSAO, PASTA, ARQ_CONFIG, ARQ_PERFIL, ARQ_LOG, ARQ_AUDITORIA
+from .permissions import NIVEIS, PERMISSOES_PADRAO, PERMISSOES_DESC
+
 _trava = threading.RLock()
 
-NIVEIS = ("sempre", "perguntar", "nunca")
-
-# Permissões: "sempre" = faz sem perguntar | "perguntar" = pede seu OK | "nunca" = bloqueado
-PERMISSOES_PADRAO = {
-    "pesquisar": "sempre",
-    "abrir_sites": "sempre",
-    "abrir_programas": "sempre",
-    "fechar_processos": "perguntar",
-    "limpar_temporarios": "perguntar",
-    "executar_comandos": "perguntar",
-}
-PERMISSOES_DESC = {
-    "pesquisar": "pesquisar na web (texto, imagens, notícias)",
-    "abrir_sites": "abrir sites no navegador",
-    "abrir_programas": "abrir programas",
-    "fechar_processos": "encerrar processos (inclusive os ociosos que gastam RAM)",
-    "limpar_temporarios": "apagar arquivos temporários",
-    "executar_comandos": "rodar comandos do Windows (cmd)",
-}
-
 CONFIG_PADRAO = {
+    "schema_version": 2,
     "intervalo_checagem": 60,
     "limite_ram": 85,
     "limite_cpu": 90,
@@ -81,6 +59,10 @@ PERFIL_PADRAO = {
     "novidades_data": "",
 }
 
+# Chaves de versões antigas que não devem mais ser persistidas.
+_OBSOLETAS = ("pode_encerrar_processos", "pode_abrir_programas", "pode_navegar",
+              "sites_bloqueados", "programas_permitidos")
+
 
 def log(msg):
     try:
@@ -125,14 +107,22 @@ def _ler_json(caminho):
     return {}
 
 
-def carregar_config():
-    antigo = _ler_json(ARQ_CONFIG)
+def migrar_config(antigo):
+    """Aplica defaults, migra a v1 e remove chaves obsoletas."""
+    antigo = antigo or {}
     cfg = _mesclar(CONFIG_PADRAO, antigo)
-    # migração da versão 1
     if "programas" not in antigo and antigo.get("programas_permitidos"):
         cfg["programas"] = antigo["programas_permitidos"]
     if not cfg["bloqueios"] and antigo.get("sites_bloqueados"):
         cfg["bloqueios"] = antigo["sites_bloqueados"]
+    for velho in _OBSOLETAS:
+        cfg.pop(velho, None)
+    cfg["schema_version"] = 2
+    return cfg
+
+
+def carregar_config():
+    cfg = migrar_config(_ler_json(ARQ_CONFIG))
     salvar_config(cfg)
     return cfg
 
@@ -155,11 +145,6 @@ def salvar_perfil(perfil):
 def norm(t):
     t = unicodedata.normalize("NFD", (t or "").lower())
     return "".join(c for c in t if unicodedata.category(c) != "Mn").strip()
-
-
-def nivel(cfg, acao):
-    n = cfg["permissoes"].get(acao, "perguntar")
-    return n if n in NIVEIS else "perguntar"
 
 
 def saudacao():

@@ -2,7 +2,7 @@
 """Busca na web: texto, imagens, notícias, miniaturas (com cache) e leitura de páginas."""
 import re, os, io, hashlib, time
 from urllib.parse import urljoin, urlparse
-from nucleo import PASTA_CACHE
+from ..core import PASTA_CACHE
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
 R1 = r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]*?content=["\']([^"\']+)'

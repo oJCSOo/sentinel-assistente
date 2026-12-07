@@ -3,7 +3,7 @@
 import os, sys, json, time, socket, subprocess, datetime, tempfile
 from collections import Counter
 import psutil
-from nucleo import APP, PASTA_REL, PORTA_INSTANCIA, NO_WINDOW, log
+from ..core import APP, PASTA_REL, PORTA_INSTANCIA, NO_WINDOW, log
 
 
 def pasta_do_programa():
