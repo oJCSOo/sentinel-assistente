@@ -1,0 +1,7 @@
+psutil
+requests
+beautifulsoup4
+ddgs
+pystray
+Pillow
+mss

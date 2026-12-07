@@ -1,0 +1,18 @@
+# Byte-compiled
+__pycache__/
+*.py[cod]
+
+# Build artifacts
+dist/
+build/
+*.spec
+*.ico
+
+# Ambiente
+.env
+.venv/
+venv/
+
+# Dados locais / logs
+*.log
+backups/
