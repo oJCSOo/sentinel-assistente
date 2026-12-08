@@ -100,6 +100,7 @@ class App:
         self._montar_ui()
         self.root.update_idletasks()
         self._ocupar_tela()
+        self.root.after(500, self._ph_restaurar)
         self._barra_titulo_escura()
         self._iniciar_tray()
         self.root.protocol("WM_DELETE_WINDOW", self.fechar_janela)

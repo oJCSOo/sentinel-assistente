@@ -130,3 +130,27 @@ identidade; (4) um motor de geração de imagem (local ou API). Registrado no
 - **Visão do produto (confirmada):** Sentinel instalado em **todas as máquinas**
   do usuário, com **acesso amplo e sem restrições** por ação (pesquisar, abrir,
   executar, capturar tela e **gerar imagens**), liberado após a identidade.
+
+
+---
+
+## Continuação — 2026-12-07 (mesma sessão)
+
+**Usuário:** se necessario vrie um arquivo chat para salvar todos os nossos chats
+e sempre termos as mssms conversar e paramos igual onde começamos, tipo vc lembra
+q eu qr ter acesso a todas as maquinas que minha ia estiver? sem restriçao de nd?
+nem de criar foto nem de pesquisas e tlas?
+
+**Sentinel:** Sim. `CHAT.md` criado e regra de continuidade no `AGENTS.md`.
+Visão registrada no `ESTADO.md`: Sentinel em todas as máquinas, acesso amplo após
+a identidade, incluindo pesquisa, executar programas, captura de tela e gerar
+imagens.
+
+**Ajustes de interface desta rodada (confirmados por captura):**
+
+- janela abre maximizada de verdade (1920x1031, `IsZoomed=True`);
+- `sentinel.py` declara DPI awareness (fim do serrilhado/borrado);
+- topo separado em faixas medidas: `ONLINE · Seg, 07 Dez 2026 · 23:40`;
+- atalhos com os nomes completos (Diagnóstico, Pesquisar, Permissões, Estatísticas);
+- campo com placeholder "Fale comigo..." restaurado;
+- perfil corrigido para "Jhon" (saudação "Olá, Jhon.").

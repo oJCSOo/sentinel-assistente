@@ -12,6 +12,7 @@ import math
 import os
 import time
 import tkinter as tk
+from tkinter import font as tkfont
 
 import psutil
 
@@ -326,21 +327,22 @@ def _montar_atalhos(app, pai):
     v["_cirs"] = []
     for i, (ico, rot, cmd) in enumerate(itens):
         col = tk.Frame(grade, bg=cor, cursor="hand2")
-        col.grid(row=0, column=i, padx=10, pady=4)
+        col.grid(row=0, column=i, padx=2, pady=4)
         grade.columnconfigure(i, weight=1, uniform="at")
-        circ = tk.Canvas(col, width=48, height=48, bg=cor,
+        circ = tk.Canvas(col, width=50, height=50, bg=cor,
                          highlightthickness=0, cursor="hand2")
         circ.pack()
         foto = None
         try:
             from PIL import ImageTk
-            foto = ImageTk.PhotoImage(_img_circulo(48, "#454f86", VIDRO_BORDA))
-            circ.create_image(24, 24, image=foto)
+            foto = ImageTk.PhotoImage(_img_circulo(50, "#454f86", VIDRO_BORDA))
+            circ.create_image(25, 25, image=foto)
         except Exception:
-            circ.create_oval(3, 3, 45, 45, outline=VIDRO_BORDA, width=1)
-        texto = circ.create_text(24, 24, text=ico, fill=TXT, font=("Segoe UI", 15))
-        nome = tk.Label(col, text=rot, fg=MUTED, bg=cor, font=("Segoe UI", 9),
-                        cursor="hand2")
+            circ.create_oval(3, 3, 47, 47, outline=VIDRO_BORDA, width=1)
+        texto = circ.create_text(25, 25, text=ico, fill=TXT,
+                                 font=("Segoe UI", 15))
+        nome = tk.Label(col, text=rot, fg=MUTED, bg=cor, font=("Segoe UI", 8),
+                        cursor="hand2", wraplength=88, justify="center")
         nome.pack(pady=(6, 0))
         v["_cirs"].append(foto)
 
@@ -501,21 +503,38 @@ def _desenhar_chrome(app, w, h):
     cv.create_text(142, 64, text="I A   A S S I S T E N T E   P E S S O A L",
                    anchor="w", fill=MUTED, font=("Segoe UI", 8), tags=t)
 
-    # direita: online | data | hora (sem sobreposicao)
-    x_hora = w - 42
-    cv.create_text(x_hora, 52, text="", anchor="e", fill=TXT,
-                   font=("Segoe UI", 21), tags=("hora", "chrome"))
-    x_sep = x_hora - 92
-    cv.create_line(x_sep, 38, x_sep, 66, fill="#7d87b3", width=1, tags=t)
-    x_data = x_sep - 18
-    cv.create_text(x_data, 52, text="", anchor="e", fill=TXT,
-                   font=("Segoe UI", 11), tags=("data", "chrome"))
-    x_sep2 = x_data - 150
+    # direita: ONLINE | data | hora (posicoes medidas, nunca encostam)
+    agora = datetime.datetime.now()
+    dias = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
+    texto_hora = agora.strftime("%H:%M")
+    texto_data = f"{dias[agora.weekday()]}, {agora.day:02d} {agora.strftime('%b')} {agora.year}"
+
+    f_hora = tkfont.Font(family="Segoe UI", size=21)
+    f_data = tkfont.Font(family="Segoe UI", size=11)
+    f_on = tkfont.Font(family="Segoe UI", size=10, weight="bold")
+    w_hora = f_hora.measure("00:00")
+    w_data = f_data.measure("Seg, 00 Dez 0000")
+    w_on = f_on.measure("ONLINE")
+
+    y = 52
+    folga = 20
+
+    x_dir = w - 44
+    cv.create_text(x_dir, y, text=texto_hora, anchor="e", fill=TXT,
+                   font=f_hora, tags=("hora", "chrome"))
+    x_sep1 = x_dir - w_hora - folga
+    cv.create_line(x_sep1, 38, x_sep1, 66, fill="#7d87b3", width=1, tags=t)
+
+    x_data = x_sep1 - folga
+    cv.create_text(x_data, y, text=texto_data, anchor="e", fill=TXT,
+                   font=f_data, tags=("data", "chrome"))
+    x_sep2 = x_data - w_data - folga
     cv.create_line(x_sep2, 38, x_sep2, 66, fill="#7d87b3", width=1, tags=t)
-    x_on = x_sep2 - 22
-    cv.create_text(x_on, 52, text="ONLINE", anchor="e", fill=OK,
-                   font=("Segoe UI", 10), tags=t)
-    cv.create_oval(x_on + 8, 47, x_on + 16, 55, fill=OK, outline="", tags=t)
+
+    x_on = x_sep2 - folga
+    cv.create_text(x_on, y, text="ONLINE", anchor="e", fill=OK,
+                   font=f_on, tags=t)
+    cv.create_oval(x_on + 6, y - 5, x_on + 14, y + 3, fill=OK, outline="", tags=t)
 
     for i in range(4):
         x = w - 128 + i * 20
