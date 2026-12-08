@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from sentinel_app.core import audit, config, permissions
-from sentinel_app.ai import provider
+from sentinel_app.ai import ollama, provider
 
 
 class TestNorm(unittest.TestCase):
@@ -39,17 +39,17 @@ class TestMigracao(unittest.TestCase):
         self.assertEqual(cfg["bloqueios"], ["spam"])
         for chave in ("pode_navegar", "sites_bloqueados", "programas_permitidos"):
             self.assertNotIn(chave, cfg)
-        self.assertEqual(cfg["schema_version"], 3)
+        self.assertEqual(cfg["schema_version"], 4)
 
     def test_preserva_config_valida(self):
         cfg = config.migrar_config({"limite_ram": 70})
         self.assertEqual(cfg["limite_ram"], 70)
         self.assertEqual(cfg["limite_cpu"], 90)
 
-    def test_migra_modelo_lento_para_rapido(self):
-        cfg = config.migrar_config({"schema_version": 2,
-                                    "ia": {"modelo_texto": "qwen2.5:3b"}})
-        self.assertEqual(cfg["ia"]["modelo_texto"], "qwen2.5:1.5b")
+    def test_migra_modelo_rapido_para_inteligente(self):
+        cfg = config.migrar_config({"schema_version": 3,
+                                    "ia": {"modelo_texto": "qwen2.5:1.5b"}})
+        self.assertEqual(cfg["ia"]["modelo_texto"], "qwen2.5:3b")
 
     def test_nao_troca_modelo_escolhido(self):
         cfg = config.migrar_config({"schema_version": 2,
@@ -79,6 +79,26 @@ class _OllamaFalso:
 
     def tem_modelo(self, cfg, nome):
         return self.ok and nome in self.modelos
+
+
+class TestMemoriaDaConversa(unittest.TestCase):
+    def test_historico_entra_antes_da_pergunta(self):
+        msgs = ollama._mensagens("e agora?", "sistema", None,
+                                 [{"role": "user", "content": "oi"},
+                                  {"role": "assistant", "content": "olá"}])
+        self.assertEqual([m["role"] for m in msgs], ["system", "user", "assistant", "user"])
+        self.assertEqual(msgs[-1]["content"], "e agora?")
+
+    def test_limita_historico_e_ignora_lixo(self):
+        antigo = [{"role": "user", "content": str(i)} for i in range(30)]
+        msgs = ollama._mensagens("fim", None, None, antigo + [{"role": "x", "content": "nada"}])
+        self.assertEqual(len([m for m in msgs if m["role"] != "system"]), 11)
+        self.assertEqual(msgs[-1]["content"], "fim")
+
+    def test_corta_mensagem_gigante(self):
+        msgs = ollama._mensagens("fim", None, None,
+                                 [{"role": "user", "content": "a" * 5000}])
+        self.assertEqual(len(msgs[0]["content"]), 800)
 
 
 class TestProvider(unittest.TestCase):

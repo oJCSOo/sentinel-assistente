@@ -2,6 +2,28 @@
 
 Todas as mudanças relevantes do Sentinel. Formato baseado em Keep a Changelog.
 
+## [0.1.6-alpha.1] - 2026-12-08
+
+### Inteligência e memória
+- O Sentinel agora **lembra da conversa** (últimas trocas): dá para perguntar
+  "qual é o meu nome?" depois de se apresentar. Memória só na sessão, nada em
+  disco; some ao fechar ou ao digitar `limpar`.
+- Prompt do sistema reescrito: responde como conversa de verdade, pode explicar
+  e comparar, e é instruído a não inventar fatos.
+- Modelo padrão voltou ao `qwen2.5:3b` (mais coerente que o 1.5b); como a
+  resposta é em streaming, o primeiro pedaço chega em ~0,5 s e o texto cresce
+  na tela. `qwen2.5:1.5b` continua disponível em `modelo texto qwen2.5:1.5b`.
+- Perguntas comuns não são mais desviadas para comandos: só verbos explícitos
+  ("abrir", "pesquisar", "notícias", "dicas") acionam atalhos; o resto vai para
+  a IA. Diagnóstico deixou de disparar só por conter "meu pc" ou "status".
+- Migração de config `schema_version: 4`.
+- 24 testes (3 novos de memória da conversa).
+
+### Visual neon
+- Paleta nova: fundo azul-marinho quase preto, orbe com anel ciano e brilho,
+  waveform de 7 barras, cards escuros com borda ciano.
+- Texto sob o orbe: "PRONTO / Pergunte ou digite um comando".
+
 ## [0.1.5-alpha.1] - 2026-12-08
 
 ### Splash de identidade

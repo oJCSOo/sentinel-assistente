@@ -80,6 +80,7 @@ class App:
         self.aguardando = None
         self.resultados = []
         self.historico, self.pos_hist = [], 0
+        self.conversa = []
         self.visivel, self.tray = True, None
         self.fotos, self.tiles = [], {}
         self.pool = ThreadPoolExecutor(max_workers=4)
@@ -659,6 +660,7 @@ class App:
             self.chat.delete("1.0", "end")
             self.chat.config(state="disabled")
             self.fotos.clear()
+            self.conversa.clear()
             return
         threading.Thread(target=self._executar, args=(lambda: self.responder(texto), texto), daemon=True).start()
 
@@ -1225,7 +1227,8 @@ class App:
             return self.cmd_apps()
         if n in ("limpar temporarios", "limpar temp", "limpeza"):
             return self.cmd_limpar_temp()
-        if any(k in n for k in ("diagnostico", "como esta meu pc", "meu pc", "lento", "lentidao", "status")):
+        if re.search(r"^(diagnostico|status do (pc|sistema)|como (esta|ta) (o )?(meu )?(pc|computador)|"
+                     r"(o )?(pc|computador) (esta|ta) lento|lentidao|travando)$", n):
             self.dizer("Fazendo diagnóstico completo, só um instante...")
             fg = sistema.janela_ativa()
             rel = sistema.diagnostico_completo(c, fg[0] if fg else None)
@@ -1240,7 +1243,12 @@ class App:
             # Resposta em tempo real: os pedaços aparecem conforme o modelo escreve.
             self.q.put(("stream", ""))
             try:
-                cerebro.conversar(c, t, self.perfil["nome"], self._pedaco)
+                resposta = cerebro.conversar(c, t, self.perfil["nome"], self._pedaco,
+                                             max_tokens=300, historico=self.conversa)
+                if resposta:
+                    self.conversa = (self.conversa
+                                     + [{"role": "user", "content": t},
+                                        {"role": "assistant", "content": resposta}])[-12:]
             except RuntimeError as e:
                 return str(e)
             finally:

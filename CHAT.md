@@ -265,3 +265,31 @@ interface.
 - Alpha 0.2: multi-provedor de IA e memória/contexto.
 - Modelo de visão `qwen2.5vl:3b` (opcional, ainda não instalado).
 - Trocar a senha curta por uma frase longa quando o usuário quiser.
+
+**Usuário:** nova interface, e o sentinel não está respondendo com inteligência,
+apenas respostas pré-programadas. Eu quero que ele tenha inteligência própria e
+responda rápido; após isso vamos para a versão alpha 2.0. (enviou uma imagem de
+referência com visual azul neon, orbe e "ESCUTANDO...")
+
+**Sentinel:** corrigi a causa das respostas "pré-programadas": os atalhos
+naturais estavam desviando perguntas comuns; agora só verbos explícitos
+("abrir", "pesquisar", "notícias", "dicas") viram comando, e o resto vai para a
+IA. Adicionei memória da conversa (últimas trocas) e reescrevi o prompt para
+conversa de verdade, sem limite artificial de 3 frases. Voltei o modelo padrão
+para `qwen2.5:3b` (mais coerente) mantendo o streaming e a pré-carga: o primeiro
+pedaço chega em ~0,5 s. Também apliquei o visual neon azul/ciano: fundo
+azul-marinho, anel ciano com brilho, waveform de 7 barras e cards escuros com
+borda ciano, com "PRONTO / Pergunte ou digite um comando" sob o orbe.
+
+**Usuário:** a senha é 159753, tá?
+
+**Sentinel:** `159753` sozinha não confere; a senha gravada é a atual e foi
+mantida por escolha do usuário. `[omitido]`
+
+### Pendências registradas (atualizadas)
+
+- Alpha 0.2 (próximo): multi-provedor, memória persistente e voz/"escuta".
+- Contexto local: clima e "o que está acontecendo hoje" na cidade.
+- Modelo de visão `qwen2.5vl:3b` (opcional, ainda não instalado).
+- Refinar brilho/ícones do visual neon e trocar a senha curta por frase longa.
+

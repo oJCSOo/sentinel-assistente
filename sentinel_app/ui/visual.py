@@ -17,20 +17,20 @@ from tkinter import font as tkfont
 import psutil
 
 # ---------------------------------------------------------------- paleta
-TXT = "#eef2ff"
-MUTED = "#a9b2d0"
-CIANO = "#9fdcff"
-VIOLETA = "#b9a7ff"
-ROSA = "#ffb7d4"
-OK = "#7ef0c0"
+TXT = "#eaf7ff"
+MUTED = "#93a9bd"
+CIANO = "#45e2ff"
+VIOLETA = "#7f9dff"
+ROSA = "#8fd8ff"
+OK = "#5cf2b6"
 ALERTA = "#ffcf7a"
 ERRO = "#ff8fa3"
-BG = "#0a0c18"
+BG = "#04080f"
 
-VIDRO = "#2e3666"
-VIDRO_BORDA = "#7b87c8"
-PILL = "#39427a"
-PILL_BORDA = "#9aa5e0"
+VIDRO = "#0a1622"
+VIDRO_BORDA = "#2c6f8f"
+PILL = "#0b1a28"
+PILL_BORDA = "#2f7f9e"
 
 
 def _rgb(cor):
@@ -45,12 +45,12 @@ def _hex(r, g, b):
 
 # ---------------------------------------------------------------- fundo
 _PARADAS = [
-    (0.00, (40, 46, 86)),
-    (0.26, (54, 60, 102)),
-    (0.50, (96, 100, 146)),
-    (0.68, (176, 150, 170)),
-    (0.80, (150, 120, 142)),
-    (1.00, (24, 22, 44)),
+    (0.00, (3, 6, 13)),
+    (0.30, (5, 10, 22)),
+    (0.55, (7, 16, 32)),
+    (0.74, (9, 24, 44)),
+    (0.86, (8, 20, 40)),
+    (1.00, (3, 7, 16)),
 ]
 
 
@@ -91,7 +91,7 @@ def _gerar_fundo(w, h):
         c = _cor_vertical(y / max(1, h - 1))
         d.line([(0, y), (w, y)], fill=tuple(int(v) for v in c))
 
-    # brilho quente do horizonte
+    # brilho azul do horizonte
     glow = Image.new("RGB", (w, h), (0, 0, 0))
     gd = ImageDraw.Draw(glow)
     cx, cy = int(w * 0.54), int(h * 0.94)
@@ -99,7 +99,7 @@ def _gerar_fundo(w, h):
         rw = int(w * 0.05 * i)
         rh = int(rw * 0.30)
         gd.ellipse([cx - rw, cy - rh, cx + rw, cy + rh],
-                   fill=(26, 13, 8) if i < 16 else (18, 12, 9))
+                   fill=(4, 16, 34) if i < 16 else (3, 10, 22))
     glow = glow.filter(ImageFilter.GaussianBlur(38))
     img = ImageChops.add(img, glow)
 
@@ -108,10 +108,10 @@ def _gerar_fundo(w, h):
     sd = ImageDraw.Draw(sil)
     sd.polygon([(0, h), (0, h * .93), (w * .18, h * .84), (w * .36, h * .95),
                 (w * .55, h * .86), (w * .74, h * .97), (w, h * .88), (w, h)],
-               fill=(30, 30, 54, 235))
+               fill=(10, 20, 38, 235))
     sd.polygon([(0, h), (0, h * .97), (w * .22, h * .90), (w * .45, h * .99),
                 (w * .68, h * .91), (w, h * .98), (w, h)],
-               fill=(22, 22, 40, 245))
+               fill=(6, 12, 24, 245))
     sil = sil.filter(ImageFilter.GaussianBlur(2))
     img = Image.alpha_composite(img.convert("RGBA"), sil).convert("RGB")
 
@@ -119,9 +119,9 @@ def _gerar_fundo(w, h):
     logo = _logo_png(92)
     img.paste(logo, (52, 8), logo)
     d = ImageDraw.Draw(img)
-    d.line([(28, 86), (28, 44), (70, 44)], fill=_rgb("#8794c8"), width=1)
-    d.line([(28, h - 44), (28, h - 26), (50, h - 26)], fill=_rgb("#8794c8"), width=1)
-    d.line([(w - 28, h - 26), (w - 10, h - 26)], fill=_rgb("#8794c8"), width=1)
+    d.line([(28, 86), (28, 44), (70, 44)], fill=_rgb("#3e7b96"), width=1)
+    d.line([(28, h - 44), (28, h - 26), (50, h - 26)], fill=_rgb("#3e7b96"), width=1)
+    d.line([(w - 28, h - 26), (w - 10, h - 26)], fill=_rgb("#3e7b96"), width=1)
     return img
 
 
@@ -179,7 +179,7 @@ def _img_orbe(raio):
     for i in range(16, 0, -1):
         r = (raio + i * 4) * s
         dr.ellipse([c - r, c - r, c + r, c + r],
-                   outline=(120, 130, 210, max(0, 16 - i)), width=s * 2)
+                   outline=(40, 150, 210, max(0, 18 - i)), width=s * 2)
     segs = 180
     for i in range(segs):
         a0 = i * (360 / segs)
@@ -190,7 +190,7 @@ def _img_orbe(raio):
                fill=_rgb(cor) + (255,), width=5 * s)
     r2 = (raio - 18) * s
     dr.ellipse([c - r2, c - r2, c + r2, c + r2],
-               outline=_rgb("#5b64a0") + (150,), width=s)
+               outline=_rgb("#1e5875") + (170,), width=s)
     return im.resize((d, d), Image.LANCZOS)
 
 
@@ -206,10 +206,10 @@ def _img_circulo(diam, fill, borda):
 
 def _mistura_arco(f):
     if f < 0.5:
-        a, b = VIOLETA, CIANO
+        a, b = "#1f7bff", CIANO
         f = f / 0.5
     else:
-        a, b = CIANO, ROSA
+        a, b = CIANO, "#d4fbff"
         f = (f - 0.5) / 0.5
     ca, cb = _rgb(a), _rgb(b)
     return _hex(ca[0] + (cb[0] - ca[0]) * f,
@@ -497,7 +497,7 @@ def _desenhar_chrome(app, w, h):
     cv.delete("chrome")
     t = "chrome"
 
-    cv.create_line(126, 26, 126, 78, fill="#8f9bd6", width=1, tags=t)
+    cv.create_line(126, 26, 126, 78, fill="#3e7b96", width=1, tags=t)
     cv.create_text(142, 40, text="S E N T I N E L", anchor="w",
                    fill=TXT, font=("Segoe UI", 15, "bold"), tags=t)
     cv.create_text(142, 64, text="I A   A S S I S T E N T E   P E S S O A L",
@@ -546,6 +546,7 @@ def _desenhar_orbe(app, cx, cy, raio):
     cv = app.fundo
     cv.delete("orbe")
     cv.delete("orbe_bar")
+    cv.delete("orbe_texto")
     try:
         from PIL import ImageTk
         foto = ImageTk.PhotoImage(_img_orbe(raio))
@@ -557,22 +558,27 @@ def _desenhar_orbe(app, cx, cy, raio):
 
     app._orbe_barras = []
     app._orbe_centro = (cx, cy)
-    n = 5
-    passo = 13
-    cores = (VIOLETA, CIANO, ROSA, CIANO, VIOLETA)
+    n = 7
+    passo = 11
+    cores = (VIOLETA, CIANO, CIANO, CIANO, CIANO, CIANO, VIOLETA)
     for i in range(n):
         x = cx - (n - 1) * passo / 2 + i * passo
-        alt = 18 if i != 2 else 44
+        alt = 40 if i == 3 else 14
         item = cv.create_line(x - 2, cy - alt / 2, x + 2, cy + alt / 2,
-                              fill=cores[i], width=5, capstyle="round",
+                              fill=cores[i], width=4, capstyle="round",
                               tags="orbe_bar")
         app._orbe_barras.append(item)
     cv.tag_raise("orbe_bar")
 
+    cv.create_text(cx, cy + raio + 44, text="P R O N T O", fill=CIANO,
+                   font=("Consolas", 10, "bold"), tags="orbe_texto")
+    cv.create_text(cx, cy + raio + 68, text="Pergunte ou digite um comando.",
+                   fill=MUTED, font=("Segoe UI", 9), tags="orbe_texto")
+
 
 def _iniciar_orbe(app):
     cv = app.fundo
-    cores = (VIOLETA, CIANO, ROSA, CIANO, VIOLETA)
+    cores = (VIOLETA, CIANO, CIANO, CIANO, CIANO, CIANO, VIOLETA)
 
     def passo():
         if not cv.winfo_exists():
@@ -583,9 +589,9 @@ def _iniciar_orbe(app):
             t = time.time()
             cx, cy = centro
             n = len(barras)
-            passo_x = 13
+            passo_x = 11
             for i, item in enumerate(barras):
-                alt = 16 + abs(math.sin(t * 2.2 + i * 0.75)) * 46
+                alt = 12 + abs(math.sin(t * 2.4 + i * 0.7)) * 44
                 x = cx - (n - 1) * passo_x / 2 + i * passo_x
                 cv.coords(item, x - 2, cy - alt / 2, x + 2, cy + alt / 2)
                 cv.itemconfig(item, fill=cores[i % len(cores)])

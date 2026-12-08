@@ -1,9 +1,9 @@
 # ESTADO ATUAL — SENTINEL
 
-**Atualizado:** 2026-12-08 (splash de identidade + IA em streaming)
-**Versão:** `0.1.5-alpha.1`
+**Atualizado:** 2026-12-08 (memória da conversa, IA 3b em streaming e visual neon)
+**Versão:** `0.1.6-alpha.1`
 **Branch:** `master`
-**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`
+**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`, `v0.1.6-alpha.1`
 **GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
 
 ## O que está pronto
@@ -22,16 +22,18 @@
 - **Splash de identidade**: orbe em fundo preto, senha no próprio splash, animação
   de desbloqueio (anel verde cresce) e só então o dashboard. PC já liberado entra
   direto, sem splash.
-- **IA em streaming**: a resposta aparece conforme o modelo escreve. Modelo padrão
-  `qwen2.5:1.5b` (~15 tokens/s aqui) pré-carregado na abertura, `keep_alive` 30 min.
+- **IA em streaming com memória**: a resposta aparece conforme o modelo escreve e
+  o Sentinel lembra das últimas trocas da conversa (só na sessão). Modelo padrão
+  `qwen2.5:3b`, pré-carregado na abertura, `keep_alive` 30 min.
 - **Atalhos naturais** sem IA (hora, data, abrir, pesquisar, notícias, dicas,
-  diagnóstico, limpar temporários): resposta instantânea.
+  diagnóstico, limpar temporários): resposta instantânea; perguntas gerais vão
+  sempre para a IA.
 - Pacote modular `sentinel_app/` (core, platform, tools, ai, game, ui).
 - Frase "Tudo roda no seu PC" removida da interface, onboarding e docs.
 - Auditoria em `%USERPROFILE%\Sentinel\auditoria.jsonl` + comando `auditoria`.
-- Config migrado (`schema_version: 3`), versão unificada.
-- **21 testes automatizados** passando (15 do núcleo + 6 de identidade).
-- IA local: `qwen2.5:1.5b` de texto (rápido) e `qwen2.5:3b` disponível.
+- Config migrado (`schema_version: 4`), versão unificada.
+- **24 testes automatizados** passando (18 do núcleo + 6 de identidade).
+- IA local: `qwen2.5:3b` de texto (padrão) e `qwen2.5:1.5b` para respostas mais rápidas.
 - Registros: [`CHAT.md`](CHAT.md), [`docs/sessao-2026-12-07.md`](docs/sessao-2026-12-07.md).
 - Entrega portátil em `C:\Users\COORD\Documents\Sentinel_para_levar`
   (zip completo + bundle Git + LEIA-ME).
@@ -40,11 +42,12 @@
 
 | Modelo | 1º pedaço | Velocidade | Carga do disco |
 |---|---|---|---|
-| `qwen2.5:3b` | ~0,5 s (aquecido) | ~8 tokens/s | ~7,3 s |
+| `qwen2.5:3b` (padrão) | ~0,5 s (aquecido) | ~8 tokens/s | ~7,3 s |
 | `qwen2.5:1.5b` | ~0,3 s (aquecido) | ~15 tokens/s | ~6,6 s |
 
 Com pré-carga na abertura + `keep_alive` 30 min + streaming, a primeira resposta
-começa a aparecer em menos de 1 s e o texto cresce na tela.
+começa a aparecer em menos de 1 s e o texto cresce na tela. O 3b gasta ~2,1 GB
+de RAM (o PC fica em ~82% de uso); se ficar pesado, `modelo texto qwen2.5:1.5b`.
 
 ## Visão: acesso total, multi-máquina
 
@@ -68,10 +71,12 @@ Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria e
 
 ## Pendente imediato
 
+- **Alpha 0.2** (próximo pedido do usuário): multi-provedor de IA, memória
+  persistente entre sessões e entrada por voz ("escuta").
 - **Contexto local** (nova etapa, não "versão futura"): localização, temperatura
   / previsão do tempo e "o que está acontecendo hoje" na cidade (notícias/eventos).
-- Alpha 0.2: abstração multi-provedor de IA e memória/contexto.
 - Modelo de visão (`qwen2.5vl:3b`) ainda não instalado — só o de texto.
+- Refinar o visual neon: brilho externo dos cards, ícones vetoriais e logo maior.
 - Trocar a senha de identidade por uma frase longa (a atual é curta).
 
 ## Fluxo de continuidade
@@ -126,6 +131,8 @@ Ao abrir o OpenCode na pasta clonada, ler `ESTADO.md` e `CHAT.md` primeiro.
 
 ## Histórico recente
 
+- `0.1.6-alpha.1` — memória da conversa, prompt de conversa real, `qwen2.5:3b`
+  em streaming, atalhos só por verbo explícito e visual neon azul/ciano.
 - `0.1.5-alpha.1` — splash de identidade com orbe e desbloqueio, IA em streaming
   com `qwen2.5:1.5b` pré-carregado, atalhos naturais sem IA e config v3.
 - `19aec6f` — corrige topo (ONLINE/data/hora), atalhos, placeholder e nome Jhon.
