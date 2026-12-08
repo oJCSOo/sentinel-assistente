@@ -216,3 +216,52 @@ Python conferidas, 19 testes OK e este `CHAT.md` atualizado.
 - Contexto local: clima e "o que está acontecendo hoje" na cidade.
 - Alpha 0.2: multi-provedor de IA e memória/contexto.
 - Modelo de visão `qwen2.5vl:3b` (opcional, ainda não instalado).
+
+---
+
+## Sessão 2026-12-08 — PC do Jonatha (COORD)
+
+**Local:** `C:\Sentinel2` (Windows, Python 3.15)
+**Branch:** `master` · **Versão:** `0.1.5-alpha.1`
+
+### Diálogo
+
+**Usuário:** ent faça isso e ja implemente a velocidade da resposta do sentinel,
+ja q esta no pc local esta demorando MUITO pra responder resolva.
+
+**Sentinel:** medi a IA local antes/depois. O `qwen2.5:3b` fazia ~8 tokens/s e
+carregava ~7 s do disco; a resposta só aparecia no fim. Agora o padrão é
+`qwen2.5:1.5b` (~15 tokens/s), o modelo é pré-carregado na abertura, fica 30 min
+na memória e a resposta aparece em streaming, pedaço por pedaço.
+
+**Usuário:** a senha é 159753 ta?
+
+**Sentinel:** conferi no hash sem abrir o app: `159753` sozinha é recusada; a
+senha gravada é a que já existia. O usuário escolheu **manter** a senha atual.
+(Não registrar a senha em texto — `[omitido]`.)
+
+**Usuário:** (resposta) manter a senha atual.
+
+**Sentinel:** splash de identidade pronto: orbe animado em fundo preto, campo de
+senha, anel verde de desbloqueio e revelação do dashboard. Testado na janela real
+(antes: orbe; depois: dashboard). Também testei a senha errada e o streaming na
+interface.
+
+### O que mudou
+
+- `sentinel_app/ui/app.py`: splash (`_mostrar_splash`, `_splash_desenhar`,
+  `_splash_animar`, `_splash_liberar`, `_desbloquear`), streaming no chat
+  (`_stream_abrir`, `_escrever_stream`, `_stream_fechar`, `_pedaco`), atalhos
+  naturais (`_atalho_natural`) e pré-carga do modelo em `_inicio`.
+- `sentinel_app/ai/ollama.py`: `gerar_stream`, `gerar`, `aquecer`, `conversar`,
+  `keep_alive` 30 min e `num_ctx` 2048.
+- `sentinel_app/core/config.py`: padrão `qwen2.5:1.5b` e migração `schema_version 3`.
+- `sentinel_app/core/identidade.py` + scripts de identidade refeitos sobre ele.
+- `tests/test_core.py`: 2 testes de migração de modelo; total 21 testes OK.
+
+### Pendências registradas
+
+- Contexto local: clima e "o que está acontecendo hoje" na cidade.
+- Alpha 0.2: multi-provedor de IA e memória/contexto.
+- Modelo de visão `qwen2.5vl:3b` (opcional, ainda não instalado).
+- Trocar a senha curta por uma frase longa quando o usuário quiser.

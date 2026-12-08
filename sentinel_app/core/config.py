@@ -12,7 +12,7 @@ from .permissions import NIVEIS, PERMISSOES_PADRAO, PERMISSOES_DESC
 _trava = threading.RLock()
 
 CONFIG_PADRAO = {
-    "schema_version": 2,
+    "schema_version": 3,
     "intervalo_checagem": 60,
     "limite_ram": 85,
     "limite_cpu": 90,
@@ -39,7 +39,7 @@ CONFIG_PADRAO = {
                    "winlogon.exe", "lsass.exe", "services.exe", "dwm.exe",
                    "python.exe", "pythonw.exe", "sentinel.exe", "ollama.exe"],
     "ia": {"ativa": True, "url": "http://127.0.0.1:11434",
-           "modelo_texto": "qwen2.5:3b", "modelo_visao": "qwen2.5vl:3b", "timeout": 120},
+           "modelo_texto": "qwen2.5:1.5b", "modelo_visao": "qwen2.5vl:3b", "timeout": 120},
     "observacao": {"intervalo_s": 30, "largura_max": 1280, "dicas_max_por_hora": 20,
                    "titulos_nunca_capturar": ["senha", "password", "banco", "bank", "pix",
                                               "login", "entrar", "carteira", "wallet"]},
@@ -117,7 +117,11 @@ def migrar_config(antigo):
         cfg["bloqueios"] = antigo["sites_bloqueados"]
     for velho in _OBSOLETAS:
         cfg.pop(velho, None)
-    cfg["schema_version"] = 2
+    # v3: modelo de texto mais rápido neste PC (o 3b continua disponível em 'modelo texto')
+    if int(antigo.get("schema_version") or 1) < 3:
+        if cfg["ia"].get("modelo_texto") in (None, "", "qwen2.5:3b"):
+            cfg["ia"]["modelo_texto"] = "qwen2.5:1.5b"
+    cfg["schema_version"] = 3
     return cfg
 
 

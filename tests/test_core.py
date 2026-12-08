@@ -39,12 +39,22 @@ class TestMigracao(unittest.TestCase):
         self.assertEqual(cfg["bloqueios"], ["spam"])
         for chave in ("pode_navegar", "sites_bloqueados", "programas_permitidos"):
             self.assertNotIn(chave, cfg)
-        self.assertEqual(cfg["schema_version"], 2)
+        self.assertEqual(cfg["schema_version"], 3)
 
     def test_preserva_config_valida(self):
         cfg = config.migrar_config({"limite_ram": 70})
         self.assertEqual(cfg["limite_ram"], 70)
         self.assertEqual(cfg["limite_cpu"], 90)
+
+    def test_migra_modelo_lento_para_rapido(self):
+        cfg = config.migrar_config({"schema_version": 2,
+                                    "ia": {"modelo_texto": "qwen2.5:3b"}})
+        self.assertEqual(cfg["ia"]["modelo_texto"], "qwen2.5:1.5b")
+
+    def test_nao_troca_modelo_escolhido(self):
+        cfg = config.migrar_config({"schema_version": 2,
+                                    "ia": {"modelo_texto": "llama3:8b"}})
+        self.assertEqual(cfg["ia"]["modelo_texto"], "llama3:8b")
 
 
 class TestAuditoria(unittest.TestCase):

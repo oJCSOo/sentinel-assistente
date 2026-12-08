@@ -17,6 +17,7 @@ from ..ai import ollama as cerebro
 from ..ai import provider as ia
 from ..game import catalog as jogos
 from ..core import audit
+from ..core import identidade
 from . import visual
 from ..core import (APP, VERSAO, norm, log, saudacao, nivel, fmt_tempo, hoje, NIVEIS,
                     PERMISSOES_DESC, PASTA, ARQ_CONFIG, PASTA_CACHE, ARQ_LOG, PORTA_INSTANCIA)
@@ -106,6 +107,10 @@ class App:
         self.root.protocol("WM_DELETE_WINDOW", self.fechar_janela)
         busca.limpar_cache()
 
+        # Bloqueio por identidade: só o orbe aparece até a senha conferir.
+        if not identidade.liberado():
+            self._mostrar_splash()
+
         for alvo in (self._ouvir_instancias, self._monitor_pc, self._monitor_apps):
             threading.Thread(target=alvo, daemon=True).start()
         if self.minimizado and self.tray:
@@ -133,6 +138,127 @@ class App:
             self.root.geometry(f"{sw}x{sh}+0+0")
 
 
+
+    # ---------- splash de identidade (orbe + desbloqueio) ----------
+    def _mostrar_splash(self):
+        """Cobre a janela com o orbe até a senha conferir. Sem 'OK': digita e entra."""
+        self.splash = tk.Frame(self.root, bg="#03060a")
+        self.splash.place(x=0, y=0, relwidth=1, relheight=1)
+        self.splash.lift()
+        self._splash_raio = 58.0
+        self._splash_ang = 0.0
+        self._splash_estado = "digite a senha"
+        self._splash_cor = "#5ef3ff"
+
+        self.splash_cv = tk.Canvas(self.splash, bg="#03060a", highlightthickness=0, bd=0)
+        self.splash_cv.place(x=0, y=0, relwidth=1, relheight=1)
+        self.splash_cv.bind("<Configure>", lambda _e: self._splash_desenhar())
+        self.splash_cv.bind("<Button-1>", lambda _e: self.splash_ent.focus_set())
+
+        self.splash_ent = tk.Entry(self.splash, show="\u2022", bd=0, relief="flat",
+                                   bg="#0a1420", fg="#eaf6ff", insertbackground="#5ef3ff",
+                                   font=("Consolas", 14), justify="center", width=24,
+                                   highlightthickness=1, highlightbackground="#1d3a4a",
+                                   highlightcolor="#5ef3ff")
+        self.splash_ent.place(x=0, y=0, anchor="center")
+        self.splash_ent.bind("<Return>", lambda _e: self._splash_liberar())
+        self.splash_ent.bind("<Escape>", lambda _e: self.splash_ent.delete(0, "end"))
+
+        self._splash_desenhar()
+        self.splash_ent.focus_set()
+        self._splash_job = self.root.after(40, self._splash_animar)
+
+    def _splash_desenhar(self):
+        cv = getattr(self, "splash_cv", None)
+        if cv is None:
+            return
+        w, h = cv.winfo_width(), cv.winfo_height()
+        if w < 10 or h < 10:
+            return
+        cv.delete("all")
+        cx, cy = w / 2, h * 0.45
+        raio = self._splash_raio
+        # halo em camadas (quanto mais longe, mais escuro)
+        for k in range(8, 0, -1):
+            f = k / 8
+            cor = "#%02x%02x%02x" % (int(6 + 22 * (1 - f)), int(20 + 60 * (1 - f)), int(30 + 80 * (1 - f)))
+            cv.create_oval(cx - raio - k * 9, cy - raio - k * 9, cx + raio + k * 9, cy + raio + k * 9,
+                           outline=cor, width=1)
+        cv.create_oval(cx - raio, cy - raio, cx + raio, cy + raio,
+                       outline=self._splash_cor, width=2)
+        cv.create_arc(cx - raio - 16, cy - raio - 16, cx + raio + 16, cy + raio + 16,
+                      start=self._splash_ang, extent=110, style="arc",
+                      outline=self._splash_cor, width=3)
+        cv.create_arc(cx - raio - 16, cy - raio - 16, cx + raio + 16, cy + raio + 16,
+                      start=self._splash_ang + 180, extent=70, style="arc",
+                      outline="#2c8fa8", width=2)
+        cv.create_text(cx, cy, text="S", fill=self._splash_cor, font=("Consolas", 34, "bold"))
+        cv.create_text(cx, cy - raio - 56, text="S E N T I N E L", fill="#9fe9ff",
+                       font=("Consolas", 16, "bold"))
+        cv.create_text(cx, cy + raio + 46, text=self._splash_estado, fill="#7f93a8",
+                       font=("Consolas", 10))
+        cv.create_text(cx, cy + raio + 70, text="ENTER para liberar  \u00b7  ESC limpa",
+                       fill="#3d4c5c", font=("Consolas", 9))
+        ent = getattr(self, "splash_ent", None)
+        if ent is not None:
+            ent.place_configure(x=int(cx), y=int(cy + raio + 116))
+
+    def _splash_animar(self):
+        if not getattr(self, "splash", None):
+            return
+        self._splash_ang = (self._splash_ang + 6) % 360
+        self._splash_desenhar()
+        self._splash_job = self.root.after(40, self._splash_animar)
+
+    def _splash_liberar(self):
+        senha = self.splash_ent.get()
+        if not senha:
+            return
+        self.splash_ent.delete(0, "end")
+        if identidade.liberar(senha):
+            self._splash_estado = "acesso liberado"
+            self._splash_cor = "#49f7c4"
+            log("identidade confirmada pela interface")
+            self._desbloquear(0)
+        else:
+            self._splash_estado = "senha incorreta"
+            self._splash_cor = "#ff6b7a"
+            log("tentativa de senha incorreta na interface")
+            self._splash_desenhar()
+            self.root.after(1200, self._splash_repor)
+
+    def _splash_repor(self):
+        if not getattr(self, "splash", None):
+            return
+        self._splash_estado = "digite a senha"
+        self._splash_cor = "#5ef3ff"
+        self._splash_desenhar()
+
+    def _desbloquear(self, passo):
+        """Animação: o anel nasce no orbe e abre a tela."""
+        if not getattr(self, "splash", None):
+            return
+        cv, w, h = self.splash_cv, self.splash_cv.winfo_width(), self.splash_cv.winfo_height()
+        if passo == 0:
+            try:
+                self.root.after_cancel(self._splash_job)
+            except Exception:
+                pass
+            self._raio_final = ((w / 2) ** 2 + (h / 2) ** 2) ** 0.5
+        passos = 14
+        f = passo / passos
+        raio = 58 + (self._raio_final - 58) * (f ** 0.55)
+        cv.delete("all")
+        cor = "#49f7c4" if passo < passos else "#0b1a20"
+        cv.create_oval(w / 2 - raio, h / 2 - raio, w / 2 + raio, h / 2 + raio,
+                       outline=cor, width=max(1, int(6 * (1 - f))))
+        if passo < passos:
+            self.root.after(28, lambda: self._desbloquear(passo + 1))
+        else:
+            self.splash.destroy()
+            self.splash = None
+            self.entrada.focus_set()
+            self._escrever("Bem-vindo, " + (self.perfil.get("nome") or "chefe") + ".", "sentinel")
 
     def _barra_titulo_escura(self):
         """Deixa a barra de título do Windows no tom escuro (Win10/11)."""
@@ -227,6 +353,40 @@ class App:
         t.config(state="disabled")
         t.see("end")
 
+    # ---------- resposta em tempo real (streaming) ----------
+    def _stream_abrir(self):
+        if getattr(self, "_stream_on", False):
+            return
+        t = self.chat
+        t.config(state="normal")
+        t.insert("end", "SENTINEL\n", "meta")
+        t.insert("end", "  ", "sentinel")
+        t.config(state="disabled")
+        t.see("end")
+        self._stream_on = True
+
+    def _escrever_stream(self, pedaco):
+        self._stream_abrir()
+        t = self.chat
+        t.config(state="normal")
+        t.insert("end", pedaco, "sentinel")
+        t.config(state="disabled")
+        t.see("end")
+
+    def _stream_fechar(self):
+        if not getattr(self, "_stream_on", False):
+            return
+        t = self.chat
+        t.config(state="normal")
+        t.insert("end", "  \n", "sentinel")
+        t.config(state="disabled")
+        t.see("end")
+        self._stream_on = False
+
+    def _pedaco(self, texto):
+        """Chamado pela thread da IA: manda o pedaço para a interface."""
+        self.q.put(("stream", texto))
+
     def _hist(self, d):
         if self.historico:
             self.pos_hist = max(0, min(len(self.historico), self.pos_hist + d))
@@ -260,6 +420,10 @@ class App:
                 it = self.q.get_nowait()
                 if it[0] == "msg":
                     self._escrever(it[1], it[2])
+                elif it[0] == "stream":
+                    self._escrever_stream(it[1])
+                elif it[0] == "stream_fim":
+                    self._stream_fechar()
                 elif it[0] == "fn":
                     try:
                         it[1](*it[2])
@@ -549,6 +713,8 @@ class App:
     # ================= início: boas-vindas e onboarding =================
     def _inicio(self):
         time.sleep(0.5)
+        # Pré-carrega o modelo em segundo plano: a primeira pergunta já responde rápido.
+        threading.Thread(target=cerebro.aquecer, args=(self.cfg,), daemon=True).start()
         if not self.perfil["nome"]:
             self.dizer("Oi! Eu sou o Sentinel, seu assistente local.\n"
                        "Como posso te chamar?")
@@ -909,6 +1075,48 @@ class App:
         self._indicador("")
 
     # ================= comandos =================
+    def _atalho_natural(self, n):
+        """Entende pedidos comuns sem IA (instantâneo e sem erro de classificação)."""
+        if not n:
+            return None
+        if n in ("hora", "horas", "que horas", "que horas sao", "horas agora"):
+            return datetime.datetime.now().strftime("São %H:%M.")
+        if re.match(r"^(que dia|data|hoje)\b", n) and "noticia" not in n:
+            return datetime.datetime.now().strftime("Hoje é %d/%m/%Y.")
+        m = re.match(r"^(abra|abre|abrir|inicia|inicie)\s+(o\s+|a\s+)?(.+)$", n)
+        if m:
+            alvo = m.group(3).strip()
+            if alvo not in ("apps", "app", "programas", "programa"):
+                return self.cmd_abrir(alvo)
+        m = re.match(r"^(pesquise|pesquisa|pesquisar|procure|procura|busque|busca)\s+(por\s+|sobre\s+|o\s+)?(.+)$", n)
+        if m:
+            termo = m.group(3).strip()
+            return self.exigir("pesquisar", f"Pesquisar '{termo}' na web?", lambda: self.cmd_pesquisar(termo))
+        m = re.match(r"^(me\s+)?(mostre|mostra|ver|veja|quero ver)\s+(as\s+|os\s+)?noticias?"
+                     r"(\s+(sobre|de|do|da)\s+(.+))?$", n)
+        if m:
+            termo = (m.group(6) or "").strip()
+            return self.exigir("pesquisar", "Buscar notícias?", lambda: self.cmd_noticias(termo))
+        m = re.match(r"^(me\s+)?(de|da|traz|mostra)\s+(umas?\s+)?dicas?"
+                     r"(\s+(de|do|da|sobre)\s+(.+))?$", n)
+        if m and (m.group(6) or "").strip():
+            return self.cmd_dicas(m.group(6).strip())
+        if re.search(r"\b(como|como que)\b.*\b(pc|computador|maquina)\b", n) or \
+                re.search(r"\b(esta|ta|tá) (muito )?lento\b", n) or "travando" in n:
+            self.dizer("Fazendo diagnóstico completo, só um instante...")
+            fg = sistema.janela_ativa()
+            rel = sistema.diagnostico_completo(self.cfg, fg[0] if fg else None)
+            return sistema.fmt_diagnostico(rel) + f"\n\nRelatório salvo em: {sistema.salvar_relatorio(rel)}"
+        if re.search(r"\b(pesando|consumindo|usando)\b", n) and \
+                re.search(r"\b(ram|memoria|cpu|processador)\b", n):
+            fg = sistema.janela_ativa()
+            return "Maiores consumidores de RAM:\n" + sistema.fmt_processos(
+                sistema.processos_pesados(self.cfg, fg[0] if fg else None), 12)
+        if re.match(r"^limpa(r)?\b", n) and \
+                re.search(r"\b(temp|temporario|temporarios|pc|computador|lixo)\b", n):
+            return self.cmd_limpar_temp()
+        return None
+
     def responder(self, texto, via_ia=False):
         c = self.cfg
         t = texto.strip()
@@ -1023,10 +1231,21 @@ class App:
             rel = sistema.diagnostico_completo(c, fg[0] if fg else None)
             return sistema.fmt_diagnostico(rel) + f"\n\nRelatório salvo em: {sistema.salvar_relatorio(rel)}"
 
+        # ---- atalhos naturais: instantâneos, sem passar pela IA ----
+        atalho = self._atalho_natural(n)
+        if atalho:
+            return atalho
+
         if not via_ia and ia.texto_disponivel(c, cerebro):
-            self.dizer("Pensando...")
-            tipo, txt = cerebro.interpretar(c, t, COMANDOS_IA, self.perfil["nome"])
-            return self.responder(txt, True) if tipo == "comando" else txt
+            # Resposta em tempo real: os pedaços aparecem conforme o modelo escreve.
+            self.q.put(("stream", ""))
+            try:
+                cerebro.conversar(c, t, self.perfil["nome"], self._pedaco)
+            except RuntimeError as e:
+                return str(e)
+            finally:
+                self.q.put(("stream_fim", None))
+            return ""
         if not via_ia and cerebro.status(c)["ok"]:
             modelo = c["ia"]["modelo_texto"]
             return (f"O Ollama está ativo, mas o modelo '{modelo}' não está instalado.\n"

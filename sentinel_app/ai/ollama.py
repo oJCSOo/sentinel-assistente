@@ -1,6 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Cérebro local: fala com o Ollama (modelo open source rodando localmente) e captura a tela em memória."""
-import base64, io, time
+"""Cérebro local: fala com o Ollama (modelo open source rodando localmente) e captura a tela em memória.
+
+Dica de velocidade: o modelo fica carregado por 30 minutos (`keep_alive`) e é
+pré-carregado na abertura, então a primeira resposta não paga a carga do disco.
+"""
+import base64
+import io
+import json
+import time
+
+KEEP_ALIVE = "30m"
+CTX = 2048
 
 _cache = {"t": 0.0, "v": None}
 
@@ -31,21 +41,82 @@ def tem_modelo(cfg, nome):
     return st["ok"] and any(m == nome or (":" not in nome and m.split(":")[0] == nome) for m in st["modelos"])
 
 
-def gerar(cfg, prompt, sistema=None, imagem_b64=None, modelo=None, max_tokens=300, keep_alive="2m"):
-    import requests
-    modelo = modelo or (cfg["ia"]["modelo_visao"] if imagem_b64 else cfg["ia"]["modelo_texto"])
+def _mensagens(prompt, sistema, imagem_b64):
     msgs = [{"role": "system", "content": sistema}] if sistema else []
     m = {"role": "user", "content": prompt}
     if imagem_b64:
         m["images"] = [imagem_b64]
     msgs.append(m)
-    r = requests.post(_url(cfg, "/api/chat"), timeout=cfg["ia"]["timeout"], json={
-        "model": modelo, "messages": msgs, "stream": False, "keep_alive": keep_alive,
-        "options": {"temperature": 0.3, "num_predict": max_tokens}})
-    if r.status_code == 404:
-        raise RuntimeError(f"Modelo '{modelo}' não instalado. Rode no terminal: ollama pull {modelo}")
-    r.raise_for_status()
-    return (r.json().get("message", {}).get("content") or "").strip()
+    return msgs
+
+
+def _config(cfg, modelo, imagem_b64):
+    return modelo or (cfg["ia"]["modelo_visao"] if imagem_b64 else cfg["ia"]["modelo_texto"])
+
+
+def gerar_stream(cfg, prompt, sistema=None, imagem_b64=None, modelo=None,
+                 max_tokens=160, keep_alive=KEEP_ALIVE):
+    """Igual a gerar(), mas entrega a resposta em pedaços (streaming)."""
+    import requests
+    modelo = _config(cfg, modelo, imagem_b64)
+    corpo = {
+        "model": modelo,
+        "messages": _mensagens(prompt, sistema, imagem_b64),
+        "stream": True,
+        "keep_alive": keep_alive,
+        "options": {"temperature": 0.3, "num_predict": max_tokens, "num_ctx": CTX},
+    }
+    with requests.post(_url(cfg, "/api/chat"), json=corpo, stream=True,
+                       timeout=(5, cfg["ia"]["timeout"])) as r:
+        if r.status_code == 404:
+            raise RuntimeError(f"Modelo '{modelo}' não instalado. Rode no terminal: ollama pull {modelo}")
+        r.raise_for_status()
+        for linha in r.iter_lines():
+            if not linha:
+                continue
+            dado = json.loads(linha)
+            if dado.get("error"):
+                raise RuntimeError(dado["error"])
+            pedaco = (dado.get("message") or {}).get("content") or ""
+            if pedaco:
+                yield pedaco
+            if dado.get("done"):
+                break
+
+
+def gerar(cfg, prompt, sistema=None, imagem_b64=None, modelo=None, max_tokens=160,
+          keep_alive=KEEP_ALIVE):
+    return "".join(gerar_stream(cfg, prompt, sistema, imagem_b64, modelo,
+                                max_tokens, keep_alive)).strip()
+
+
+def aquecer(cfg):
+    """Carrega o modelo em memória para a primeira resposta ser rápida."""
+    try:
+        if not cfg["ia"]["ativa"]:
+            return False
+        if not tem_modelo(cfg, cfg["ia"]["modelo_texto"]):
+            return False
+        for _ in gerar_stream(cfg, "ok", max_tokens=1):
+            break
+        return True
+    except Exception:
+        return False
+
+
+def conversar(cfg, texto, nome, ao_pedaco, max_tokens=160):
+    """Responde em texto, entregando pedaços em tempo real. Devolve o texto final."""
+    sistema = (f"Você é o Sentinel, assistente pessoal de {nome or 'o usuário'}, rodando no PC dele. "
+               "Responda em português do Brasil, direto e útil, no máximo 3 frases. "
+               "Não use listas longas nem repetição.")
+    pedacos = []
+    for pedaco in gerar_stream(cfg, texto, sistema=sistema, max_tokens=max_tokens):
+        pedacos.append(pedaco)
+        try:
+            ao_pedaco(pedaco)
+        except Exception:
+            pass
+    return "".join(pedacos).strip()
 
 
 def interpretar(cfg, texto, comandos, nome):
@@ -90,5 +161,5 @@ def capturar_tela_b64(largura_max=1280, qualidade=70):
     if img.width > largura_max:
         img = img.resize((largura_max, int(img.height * largura_max / img.width)))
     buf = io.BytesIO()
-    img.save(buf, "JPEG", quality=qualidade)
+    img.save(buf, "JPEG", qualidade=qualidade)
     return base64.b64encode(buf.getvalue()).decode()

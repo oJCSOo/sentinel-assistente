@@ -4,17 +4,17 @@
 Uso:  python scripts\\bloquear_acesso.py
 Depois disso, a senha sera pedida de novo.
 """
-import os
 import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-TOKEN = Path(os.environ.get("SENTINEL_TOKEN", RAIZ / "security" / ".verificado"))
+sys.path.insert(0, str(RAIZ))
+
+from sentinel_app.core import identidade  # noqa: E402
 
 
 def main():
-    if TOKEN.exists():
-        TOKEN.unlink()
+    if identidade.revogar():
         print("ACESSO REVOGADO neste PC.")
         print("A senha sera pedida na proxima vez.")
     else:

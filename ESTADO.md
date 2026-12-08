@@ -1,9 +1,9 @@
 # ESTADO ATUAL — SENTINEL
 
-**Atualizado:** 2026-12-08 (merge: PC do trabalho + PC de ajustes — Gessica)
-**Versão:** `0.1.4-alpha.1`
+**Atualizado:** 2026-12-08 (splash de identidade + IA em streaming)
+**Versão:** `0.1.5-alpha.1`
 **Branch:** `master`
-**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`
+**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`
 **GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
 
 ## O que está pronto
@@ -19,15 +19,32 @@
 - `scripts/abrir_sentinel.ps1`: abre o Sentinel desacoplado do terminal.
 - **UI nova** (`sentinel_app/ui/visual.py`): dashboard translúcido, maximizado,
   orbe animado, cards de vidro desenhados com PIL, DPI awareness.
+- **Splash de identidade**: orbe em fundo preto, senha no próprio splash, animação
+  de desbloqueio (anel verde cresce) e só então o dashboard. PC já liberado entra
+  direto, sem splash.
+- **IA em streaming**: a resposta aparece conforme o modelo escreve. Modelo padrão
+  `qwen2.5:1.5b` (~15 tokens/s aqui) pré-carregado na abertura, `keep_alive` 30 min.
+- **Atalhos naturais** sem IA (hora, data, abrir, pesquisar, notícias, dicas,
+  diagnóstico, limpar temporários): resposta instantânea.
 - Pacote modular `sentinel_app/` (core, platform, tools, ai, game, ui).
 - Frase "Tudo roda no seu PC" removida da interface, onboarding e docs.
 - Auditoria em `%USERPROFILE%\Sentinel\auditoria.jsonl` + comando `auditoria`.
-- Config migrado (`schema_version: 2`), versão unificada.
-- **19 testes automatizados** passando (13 do núcleo + 6 de identidade).
-- IA local: `qwen2.5:3b` instalado no Ollama (modelo de texto do config).
+- Config migrado (`schema_version: 3`), versão unificada.
+- **21 testes automatizados** passando (15 do núcleo + 6 de identidade).
+- IA local: `qwen2.5:1.5b` de texto (rápido) e `qwen2.5:3b` disponível.
 - Registros: [`CHAT.md`](CHAT.md), [`docs/sessao-2026-12-07.md`](docs/sessao-2026-12-07.md).
 - Entrega portátil em `C:\Users\COORD\Documents\Sentinel_para_levar`
   (zip completo + bundle Git + LEIA-ME).
+
+## Desempenho medido (este PC: i3-10300, 7,4 GB, Intel UHD 630)
+
+| Modelo | 1º pedaço | Velocidade | Carga do disco |
+|---|---|---|---|
+| `qwen2.5:3b` | ~0,5 s (aquecido) | ~8 tokens/s | ~7,3 s |
+| `qwen2.5:1.5b` | ~0,3 s (aquecido) | ~15 tokens/s | ~6,6 s |
+
+Com pré-carga na abertura + `keep_alive` 30 min + streaming, a primeira resposta
+começa a aparecer em menos de 1 s e o texto cresce na tela.
 
 ## Visão: acesso total, multi-máquina
 
@@ -51,9 +68,6 @@ Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria e
 
 ## Pendente imediato
 
-- **Splash de identidade** (pedido explícito): abrir mostrando **só o orbe**
-  animado em fundo preto; após confirmar a identidade, tocar uma **animação de
-  desbloqueio** que nasce no círculo e revela o dashboard.
 - **Contexto local** (nova etapa, não "versão futura"): localização, temperatura
   / previsão do tempo e "o que está acontecendo hoje" na cidade (notícias/eventos).
 - Alpha 0.2: abstração multi-provedor de IA e memória/contexto.
@@ -112,6 +126,8 @@ Ao abrir o OpenCode na pasta clonada, ler `ESTADO.md` e `CHAT.md` primeiro.
 
 ## Histórico recente
 
+- `0.1.5-alpha.1` — splash de identidade com orbe e desbloqueio, IA em streaming
+  com `qwen2.5:1.5b` pré-carregado, atalhos naturais sem IA e config v3.
 - `19aec6f` — corrige topo (ONLINE/data/hora), atalhos, placeholder e nome Jhon.
 - `58d9990` — UI dashboard: maximizado, DPI-aware, anti-serrilhado e registro da sessão.
 - `ceb2853` — senha única sem prazo, sem confirmação "OK" e registro do chat.

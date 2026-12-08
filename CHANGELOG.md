@@ -2,6 +2,30 @@
 
 Todas as mudanças relevantes do Sentinel. Formato baseado em Keep a Changelog.
 
+## [0.1.5-alpha.1] - 2026-12-08
+
+### Splash de identidade
+- A janela abre mostrando **só o orbe animado** em fundo preto (anel, halo e
+  "SENTINEL"), com campo de senha logo abaixo.
+- Senha certa: anel verde nasce no orbe, cresce e revela o dashboard.
+- Senha errada: o estado fica vermelho ("senha incorreta") e volta ao normal.
+- Se o PC já foi liberado antes, o splash **não aparece** (entra direto).
+
+### Resposta da IA mais rápida
+- Respostas agora aparecem **em tempo real** (streaming), pedaço por pedaço,
+  em vez de esperar tudo para mostrar.
+- Modelo padrão passou de `qwen2.5:3b` para `qwen2.5:1.5b`: ~15 tokens/s em vez
+  de ~8 neste PC (i3-10300, 8 GB, sem GPU).
+- Modelo **pré-carregado** na abertura (segundo plano) e `keep_alive` de 30 min:
+  acaba o atraso de ~7 s para carregar do disco na primeira pergunta.
+- `num_ctx` fixo em 2048 e `num_predict` menor para respostas curtas.
+- Atalhos naturais sem IA (hora, data, abrir programa, pesquisar, notícias,
+  dicas, diagnóstico, limpar temporários), instantâneos e sem erro de
+  classificação.
+- Migração de config `schema_version: 3` troca o modelo lento pelo rápido
+  (respeita quem escolheu outro modelo de propósito).
+- 21 testes (2 novos de migração de modelo).
+
 ## [0.1.4-alpha.1] - 2026-12-07
 
 ### Identidade sem burocracia

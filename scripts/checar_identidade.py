@@ -2,32 +2,23 @@
 """Confere se este PC ja foi liberado pela senha de identidade.
 
 Saida: OK (exit 0) ou NAO VERIFICADO (exit 1).
-O acesso, uma vez liberado, nao expira. Para revogar, rode scripts\\bloquear_acesso.py.
+O acesso, uma vez liberado, nao expira. Para revogar: scripts\\bloquear_acesso.py.
 """
-import json
-import os
 import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-TOKEN = Path(os.environ.get("SENTINEL_TOKEN", RAIZ / "security" / ".verificado"))
+sys.path.insert(0, str(RAIZ))
+
+from sentinel_app.core import identidade  # noqa: E402
 
 
 def main():
-    if not TOKEN.exists():
-        print("NAO VERIFICADO")
-        return 1
-    try:
-        dados = json.loads(TOKEN.read_text(encoding="utf-8-sig"))
-    except Exception:
-        print("NAO VERIFICADO (token ilegivel)")
-        return 1
-    if dados.get("ok") is not True:
-        print("NAO VERIFICADO")
-        return 1
-    # Acesso liberado por senha nao expira mais.
-    print("OK")
-    return 0
+    if identidade.liberado():
+        print("OK")
+        return 0
+    print("NAO VERIFICADO")
+    return 1
 
 
 if __name__ == "__main__":
