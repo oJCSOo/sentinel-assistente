@@ -2,7 +2,9 @@
 
 ## Continuidade entre sessões e PCs
 
-- **No início de qualquer sessão, leia `ESTADO.md` antes de agir.**
+- **No início de qualquer sessão, leia `ESTADO.md` e `CHAT.md` antes de agir.**
+- Ao encerrar (ou quando o usuário disser "vamos continuar depois" e equivalentes),
+  **acrescente a conversa ao `CHAT.md`** (sem senhas/tokens) e atualize `ESTADO.md`.
 - Sempre que o usuário disser "vamos continuar depois", "continuar em outro lugar",
   "pausar", "parar por hoje", "depois eu vejo" ou algo equivalente, **atualize
   `ESTADO.md` imediatamente** com:
@@ -14,8 +16,8 @@
 - Depois de atualizar o estado: rode os testes, faça `git add -A && git commit` e
   `git push` (se houver remote). **Nunca deixe trabalho sem commit.**
 - Se o push falhar, registre o motivo no `ESTADO.md` e avise o usuário.
-- Se o usuário mudar de PC, o clone do GitHub + `ESTADO.md` são a fonte da verdade.
-  Não dependa do histórico do chat.
+- Se o usuário mudar de PC, o clone do GitHub + `ESTADO.md` + `CHAT.md` são a
+  fonte da verdade. Não dependa do histórico do chat.
 
 ## Identidade antes de agir em PC novo
 

@@ -1,0 +1,132 @@
+# CHAT — histórico de conversas do Sentinel
+
+> **Objetivo:** guardar o fio das conversas para retomarmos exatamente de onde
+> paramos, em qualquer PC. O agente deve **ler este arquivo no início da sessão**
+> e **acrescentar** a conversa ao final antes de encerrar.
+>
+> **Regras:**
+> - Nunca gravar senhas, tokens ou dados sensíveis (usar `[omitido]`).
+> - Formato: uma seção por sessão, com data e local, e o diálogo em ordem.
+> - Não apagar sessões antigas; apenas acrescentar.
+> - Complementa `ESTADO.md` (estado técnico) e `AGENTS.md` (regras).
+
+---
+
+## Sessão 2026-12-07 — PC de ajustes (Gessica)
+
+**Local:** `C:\Users\Gessica\Documents\Projeto Padrão` (Windows 10, 1920x1080 @150%)
+**Branch:** `master` · **Versão:** `0.1.3-alpha.1`
+
+### Diálogo
+
+**Usuário:** oi
+
+**Sentinel:** Olá! Como posso ajudar?
+
+**Usuário:** estou em outro pc
+
+**Sentinel:** Entendi. Rodando na pasta atual (`Projeto Padrão`). Precisa de algo?
+
+**Usuário:** vc sabe oq eu qr com essa msg q mandei? se ss me diga
+
+**Sentinel:** Não com certeza. Hipóteses: avisar que o ambiente mudou, pedir
+verificação da máquina, ou contextualizar um teste do zero.
+
+**Usuário:** lembra q vc pediu pra eu falar isso? pra nois continuamos um projeto de ia meu?
+
+**Sentinel:** Não tenho memória entre sessões. A pasta estava vazia; preciso do contexto.
+
+**Usuário:** tinha ate o git hub envolvido cara lembr ai
+
+**Sentinel:** Varredura: sem git, sem gh, sem `.git` no perfil. GitHub era a pista.
+
+**Usuário:** era uma ia com nome sentinel, como entro no meu git?
+
+**Sentinel:** Instalei Git + GitHub CLI e iniciei o login por código no navegador.
+
+**Usuário:** *informou o repositório* `https://github.com/oJCSOo/sentinel-assistente`
+
+**Sentinel:** Repo privado. Login concluído como `oJCSOo` e projeto clonado.
+Descrição: "Sentinel - assistente pessoal local para Windows" (Python).
+
+**Usuário:** ta tras meu breach e me diz se vc tem as msgs antigas
+
+**Sentinel:** "breach" entendido como *branch*: `master`, sincronizado, tags
+`v0.0.1-baseline` … `v0.1.3-alpha.1`. Sobre mensagens antigas: **não tenho**.
+
+**Usuário:** ta ent saiba qr tudo resumido e quero confirmaçao de atualizaçoes,
+qual a proxima etapa? ja esta tudo instaldo q precisamos?
+
+**Sentinel:** Tudo instalado, exceto Ollama (opcional). Próxima etapa a decidir.
+
+**Usuário:** *escolheu* **Refazer a UI**
+
+**Usuário:** vc n lembrar mais vc vai fzd as alteraçoes e abrindo o sentinel pra
+eu ir vendo oq mudou, use isso q adapte
+*(enviou imagem de referência: glassmorphism, orbe central, cards translúcidos,
+"Olá, Jhon.", relógio no topo, atalhos em círculos, entrada "Fale comigo...")*
+
+**Sentinel:** Implementei o dashboard translúcido com orbe animado.
+
+**Usuário:** otimize ele pra fica em tela cheia ja direto, a data hora e dia da
+semana estao um em cima do outro, qr que ja se otimize automaticamente ao tmanho
+da tela em em questao, os atalhos estao muito juntos, e tudo estao serrilhado
+
+**Sentinel:** Refeito com imagens antialiased (PIL), maximizado, relógio
+separado e atalhos espaçados. Causa do serrilhado: processo DPI-unaware →
+corrigido com `SetProcessDpiAwareness(2)` no `sentinel.py`.
+
+**Usuário:** mais pra frente qr q abra so esse circulo com a animaçao da vaz do
+sentinel e o resto todo preto, e dps q confirmar q sou eu tem uma animaçao de
+desbloqueio q ira iniciar nesse circulo
+
+**Sentinel:** Anotado como próxima etapa (splash + desbloqueio).
+
+**Usuário:** proxima etapa nao so em verçoes futuras adicione ao brafing, e qr q
+ele identifique a localizaçao temperatura coisa acontecendo no local hj essas
+coisas q podem ser uteis para mim
+
+**Sentinel:** Registrado no `ESTADO.md`: contexto local (localização, clima,
+acontecimentos de hoje) como etapa atual.
+
+**Usuário:** essa maquina é so para ajustes esquece, mais qr q eu tenha acesso
+remoto a tudo nessa maquina qnd eu quiser, nao se preucupa mt com nd aq nessa
+maqui, o foco é continuarmos e vc salvar todas as infos aq inclusive nosso chat no git
+
+**Sentinel:** Sessão salva em `docs/sessao-2026-12-07.md` e commit enviado.
+Criado este `CHAT.md` para o histórico permanente.
+
+**Usuário:** se necessario crie um arquivo chat para salvar todos os nossos chats
+e sempre termos as mesmas conversar e paramos igual onde começamos
+
+**Sentinel:** Criado `CHAT.md` + regra no `AGENTS.md` para ler e acrescentar a
+cada sessão.
+
+**Usuário:** se necessario vrie um arquivo chat para salvar todos os nossos chats
+e sempre termos as mssms conversar e paramos igual onde começamos, tipo vc lembra
+q eu qr ter acesso a todas as maquinas que minha ia estiver? sem restriçao de nd?
+nem de criar foto nem de pesquisas e tlas?
+
+**Sentinel:** Sim, registrado. Visão: Sentinel instalado em cada máquina com
+acesso amplo (sem pedir permissão a cada ação), incluindo pesquisa, abrir/executar
+programas, captura de tela e **criação de imagens**. Tecnicamente isso exige:
+(1) um "agente" do Sentinel em cada PC; (2) um canal seguro entre as máquinas
+(rede local ou internet); (3) um modo de permissões "total" liberado pela
+identidade; (4) um motor de geração de imagem (local ou API). Registrado no
+`ESTADO.md`.
+
+---
+
+## Onde paramos (resumo executivo)
+
+- **Pronto:** ambiente completo (Git, GitHub, Python, dependências, 13 testes),
+  UI dashboard translúcida, maximizada, DPI-aware e sem serrilhado.
+- **Próximo:** splash com orbe em fundo preto → confirmação de identidade →
+  animação de desbloqueio no círculo.
+- **Depois:** contexto local (localização, temperatura/clima, o que acontece
+  hoje na cidade).
+- **Pendências menores:** corrigir nome do perfil (está "Oi"); definir acesso
+  remoto a esta máquina; trocar senha por frase longa.
+- **Visão do produto (confirmada):** Sentinel instalado em **todas as máquinas**
+  do usuário, com **acesso amplo e sem restrições** por ação (pesquisar, abrir,
+  executar, capturar tela e **gerar imagens**), liberado após a identidade.

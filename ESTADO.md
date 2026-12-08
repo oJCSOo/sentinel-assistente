@@ -34,6 +34,28 @@
 - Abre **maximizado** e recalcula o layout no redimensionamento.
 - `sentinel.py` declara DPI awareness antes de criar a janela (texto nítido).
 - Registro completo da sessão: [`docs/sessao-2026-12-07.md`](docs/sessao-2026-12-07.md).
+- Histórico de conversas: [`CHAT.md`](CHAT.md).
+
+
+## Visão: acesso total, multi-máquina
+
+Pedido explícito do usuário (2026-12-07):
+
+- Sentinel instalado em **todas as máquinas** onde a IA estiver.
+- **Sem restrição por ação**: pesquisar, abrir/executar programas, capturar tela,
+  **criar imagens** e o que mais existir.
+- Acesso remoto às máquinas "quando eu quiser".
+
+O que isso exige (arquitetura):
+
+1. **Agente local** em cada PC (serviço/bandeja) que executa as ações.
+2. **Canal seguro** entre máquinas: LAN, Tailscale/WireGuard ou servidor próprio.
+3. **Modo de permissões "total"** liberado pela identidade (mantendo auditoria).
+4. **Geração de imagem**: motor local (ex.: ComfyUI/Stable Diffusion) ou API.
+5. **Controle remoto** opcional: RustDesk/AnyDesk, ou RDP via Tailscale.
+
+Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria em
+`%USERPROFILE%\Sentinel\auditoria.jsonl` e um "botão de pânico" para revogar acesso.
 
 
 ## Pendente imediato
