@@ -54,21 +54,23 @@ Repositório privado: `https://github.com/oJCSOo/sentinel-assistente`
 
 ### Primeira vez em um PC novo
 
-Confirme a identidade e deixe o script preparar tudo:
-
 ```bat
 git clone https://github.com/oJCSOo/sentinel-assistente Sentinel2
 cd Sentinel2
-python scripts\verificar_identidade.py
 powershell -ExecutionPolicy Bypass -File scripts\pc_novo.ps1
 ```
 
-O `pc_novo.ps1` instala Git e GitHub CLI se faltarem, conecta a conta,
-baixa/atualiza o projeto, instala dependências, roda os testes e abre o Sentinel.
-**Nada é feito antes da senha de identidade ser confirmada.**
+O script pede a **senha uma única vez**. Se estiver certa, ele segue sozinho:
+instala Git e GitHub CLI se faltarem, conecta a conta, baixa/atualiza o projeto,
+instala dependências, roda os testes e abre o Sentinel. Não é preciso confirmar
+nada depois.
+
+**O acesso não expira:** o PC fica liberado até você revogar
+(`python scripts\bloquear_acesso.py`) ou trocar a senha
+(`python scripts\definir_senha.py`).
 
 A senha não fica salva: `security/identidade.json` guarda apenas o hash
-PBKDF2-HMAC-SHA256. Para trocar: `python scripts\definir_senha.py`.
+PBKDF2-HMAC-SHA256. Nada é feito antes da senha conferir.
 
 ### Uso normal
 

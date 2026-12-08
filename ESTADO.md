@@ -1,41 +1,33 @@
 # ESTADO ATUAL — SENTINEL
 
-**Atualizado:** 2026-12-07 (sessão no PC de ajustes — Gessica)
-**Versão:** `0.1.3-alpha.1` (UI nova em desenvolvimento)
+**Atualizado:** 2026-12-08 (merge: PC do trabalho + PC de ajustes — Gessica)
+**Versão:** `0.1.4-alpha.1`
 **Branch:** `master`
-**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`
+**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`
 **GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
 
 ## O que está pronto
 
-- **Confirmação de identidade por senha** (`security/identidade.json`, só hash PBKDF2
-  com 600 mil iterações; token temporário de 15 min em `security/.verificado`).
+- **Registro do chat em `CHAT.md`** (fio das conversas por sessão), lido no início
+  de cada sessão e atualizado antes de encerrar.
+- **Identidade por senha** (`security/identidade.json`, só hash PBKDF2 com 600 mil
+  iterações). Digita a senha **uma vez** e o PC fica liberado **sem prazo**
+  (`security/.verificado`). Revogar: `scripts/bloquear_acesso.py`.
 - **`scripts/pc_novo.ps1`**: prepara PC novo em 7 passos (identidade → programas →
-  GitHub → clone → dependências → testes → abrir o Sentinel). Testado ponta a ponta.
+  GitHub → clone → dependências → testes → abrir o Sentinel). Pede a senha e
+  **segue sozinho**, sem confirmação extra. Testado ponta a ponta.
 - `scripts/abrir_sentinel.ps1`: abre o Sentinel desacoplado do terminal.
+- **UI nova** (`sentinel_app/ui/visual.py`): dashboard translúcido, maximizado,
+  orbe animado, cards de vidro desenhados com PIL, DPI awareness.
 - Pacote modular `sentinel_app/` (core, platform, tools, ai, game, ui).
-- Interface Tkinter escura/tecnológica: barra lateral, medidores de CPU/RAM,
-  título do Windows escuro, rolagem própria e placeholder.
 - Frase "Tudo roda no seu PC" removida da interface, onboarding e docs.
 - Auditoria em `%USERPROFILE%\Sentinel\auditoria.jsonl` + comando `auditoria`.
-- Fallback amigável quando o modelo do Ollama não está instalado.
 - Config migrado (`schema_version: 2`), versão unificada.
-- 13 testes automatizados passando.
+- **19 testes automatizados** passando (13 do núcleo + 6 de identidade).
+- IA local: `qwen2.5:3b` instalado no Ollama (modelo de texto do config).
+- Registros: [`CHAT.md`](CHAT.md), [`docs/sessao-2026-12-07.md`](docs/sessao-2026-12-07.md).
 - Entrega portátil em `C:\Users\COORD\Documents\Sentinel_para_levar`
   (zip completo + bundle Git + LEIA-ME).
-
-## UI nova (sessão de 2026-12-07)
-
-- Módulo `sentinel_app/ui/visual.py` (Tkinter + PIL), separado da lógica.
-- Fundo crepuscular gerado por código; cards de vidro arredondados desenhados
-  com PIL (3x + redução = sem serrilhado) e compostos sobre o fundo.
-- Orbe central com anel gradiente e barras animadas.
-- Painéis: Sistema (CPU/RAM/Disco), Atalhos, Sentinel (conversa) e entrada pílula.
-- Abre **maximizado** e recalcula o layout no redimensionamento.
-- `sentinel.py` declara DPI awareness antes de criar a janela (texto nítido).
-- Registro completo da sessão: [`docs/sessao-2026-12-07.md`](docs/sessao-2026-12-07.md).
-- Histórico de conversas: [`CHAT.md`](CHAT.md).
-
 
 ## Visão: acesso total, multi-máquina
 
@@ -57,40 +49,38 @@ O que isso exige (arquitetura):
 Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria em
 `%USERPROFILE%\Sentinel\auditoria.jsonl` e um "botão de pânico" para revogar acesso.
 
-
 ## Pendente imediato
 
-- **UI nova em andamento** (`sentinel_app/ui/visual.py`): dashboard translúcido,
-  maximizado, com orbe animado. Base já funcional; falta refinar e validar.
 - **Splash de identidade** (pedido explícito): abrir mostrando **só o orbe**
   animado em fundo preto; após confirmar a identidade, tocar uma **animação de
   desbloqueio** que nasce no círculo e revela o dashboard.
 - **Contexto local** (nova etapa, não "versão futura"): localização, temperatura
   / previsão do tempo e "o que está acontecendo hoje" na cidade (notícias/eventos).
-- Corrigir o nome do perfil (está "Oi"; saudação aparece "Olá, Oi.").
-- Alpha 0.2: abstração multi-provedor de IA e memória/contexto (depois do acima).
+- Alpha 0.2: abstração multi-provedor de IA e memória/contexto.
+- Modelo de visão (`qwen2.5vl:3b`) ainda não instalado — só o de texto.
+- Trocar a senha de identidade por uma frase longa (a atual é curta).
 
 ## Fluxo de continuidade
 
-- `AGENTS.md` manda ler este arquivo no início de cada sessão.
-- Ao ouvir "continuar depois", "em outro lugar" ou similar: atualizar este estado,
-  rodar testes, `git add -A && git commit` e `git push`.
+- `AGENTS.md` manda ler `ESTADO.md` e `CHAT.md` no início de cada sessão.
+- Ao ouvir "vamos continuar", "continuar depois", "em outro lugar" ou similar:
+  atualizar estado, acrescentar a conversa ao `CHAT.md`, rodar testes,
+  `git add -A && git commit` e `git push`.
 - Abrir o OpenCode na pasta do projeto (`Sentinel2`) para carregar o `AGENTS.md`.
 
 ## PC novo (pedido do Jonatha)
 
 Quando ele disser "estou em um PC novo":
 
-1. Pedir a senha e rodar `python scripts\verificar_identidade.py`.
-2. Confirmar com `python scripts\checar_identidade.py` (precisa dizer `OK`).
-3. Só então rodar `powershell -ExecutionPolicy Bypass -File scripts\pc_novo.ps1`.
-4. Mostrar o resultado e abrir o Sentinel para ele ver.
+1. Clonar o repositório (se ainda não existir) e rodar
+   `powershell -ExecutionPolicy Bypass -File scripts\pc_novo.ps1`.
+2. O script pede a senha; se ela conferir, ele **segue sozinho** — sem "OK".
+3. Mostrar o resultado e abrir o Sentinel para ele ver.
 
-Sem `OK` na identidade, **nada** é instalado, clonado ou aberto.
+Pela regra do Jonatha: **nada** é instalado, clonado ou aberto antes da senha.
 
 > A senha atual é curta. Recomendar `python scripts\definir_senha.py` com uma
 > frase longa (12+ caracteres), porque o hash fica no repositório privado.
-
 
 ## Preferências do usuário
 
@@ -98,6 +88,7 @@ Sem `OK` na identidade, **nada** é instalado, clonado ou aberto.
 - Confirmação visual (antes/depois) a cada mudança.
 - Não inventar integrações nem prometer acesso grátis a serviços pagos.
 - Nunca armazenar senha do Windows em texto puro.
+- Salvar no GitHub tudo o que for falado no chat (`CHAT.md`).
 
 ## Como rodar
 
@@ -117,15 +108,15 @@ Testes: `python -m unittest discover -s tests -v`.
 4. `pip install -r requirements.txt`
 5. `python sentinel.py`
 
-Ao abrir o OpenCode na pasta clonada, ler este arquivo primeiro.
+Ao abrir o OpenCode na pasta clonada, ler `ESTADO.md` e `CHAT.md` primeiro.
 
 ## Histórico recente
 
+- `19aec6f` — corrige topo (ONLINE/data/hora), atalhos, placeholder e nome Jhon.
+- `58d9990` — UI dashboard: maximizado, DPI-aware, anti-serrilhado e registro da sessão.
+- `ceb2853` — senha única sem prazo, sem confirmação "OK" e registro do chat.
+- `ffc61c6` — identidade por senha e preparo automático de PC novo.
 - `b86bcf7` — remove "no seu PC" dos textos de onboarding, docstring e README.
-- `6bdcd12` — interface escura/tecnológica, título escuro, rolagem própria.
-- `9bdf948` — corrige aviso de IA nas boas-vindas.
-- `6ff83cc` — Alpha 0.1: pacote modular, auditoria, correções e testes.
-- `bcd7888` — baseline do estado encontrado.
 
 ## Registros de sessão
 

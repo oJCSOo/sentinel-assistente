@@ -19,16 +19,26 @@
 - Se o usuário mudar de PC, o clone do GitHub + `ESTADO.md` + `CHAT.md` são a
   fonte da verdade. Não dependa do histórico do chat.
 
+## Registro do que foi falado no chat
+
+- **Toda sessão deve acrescentar uma entrada em `CHAT.md`** (data, local, pedidos
+  do usuário, o que foi feito e pendências), seguindo o formato já existente.
+- Nunca escrever senhas, tokens ou dados sensíveis (usar `[omitido]`).
+- `CHAT.md` vai para o GitHub junto com o commit da sessão, para o fio da conversa
+  sobreviver à troca de PC.
+
 ## Identidade antes de agir em PC novo
 
 - Se o usuário disser "estou em um PC novo", "troquei de computador" ou equivalente,
   **não instale, não clone, não abra nada antes de confirmar a identidade**.
-- Confirmação: `python scripts\verificar_identidade.py` (senha) → cria token de 15 min.
-  Conferir depois com `python scripts\checar_identidade.py`.
-- Só com `OK` do `checar_identidade.py` rode `scripts\pc_novo.ps1`.
+- Basta pedir a senha **uma vez** (ele digita, não precisa responder "OK"):
+  rode `scripts\pc_novo.ps1`, que pede a senha e segue sozinho quando ela confere.
+- Checagem usada pelo script: `python scripts\checar_identidade.py` → `OK` (exit 0).
+- **O acesso não expira.** Não pedir senha de novo no mesmo PC.
+- Revogar em PC compartilhado: `python scripts\bloquear_acesso.py`.
 - A senha fica guardada **apenas como hash PBKDF2** em `security/identidade.json`
   (repositório privado). Nunca gravar a senha em texto puro em arquivo, log ou commit.
-- Para trocar a senha: `python scripts\definir_senha.py`.
+- Para trocar a senha: `python scripts\definir_senha.py` (apaga o token junto).
 
 ## Verificação antes de afirmar que está pronto
 

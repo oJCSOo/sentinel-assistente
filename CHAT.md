@@ -154,3 +154,65 @@ imagens.
 - atalhos com os nomes completos (Diagnóstico, Pesquisar, Permissões, Estatísticas);
 - campo com placeholder "Fale comigo..." restaurado;
 - perfil corrigido para "Jhon" (saudação "Olá, Jhon.").
+
+
+---
+
+## Sessão 2026-12-07 — PC do trabalho (Jonatha)
+
+**Local:** `C:\Users\COORD\Documents` (Windows, Python 3.15)
+**Branch:** `master` · **Versão:** `0.1.3-alpha.1`
+
+### Diálogo
+
+**Usuário:** a conversa continua? tipo de aq né? e eu mando a pasta zipada? ou é
+pelo github tipo .commit e tals?
+
+**Sentinel:** A conversa não viaja sozinha; o que viaja é o projeto + histórico
+Git + `ESTADO.md`. Montamos o GitHub.
+
+**Usuário:** cria todas as vezes que eu falar q vamos continuar dps ou em outro
+lugar, aí vc já se comunica com vc mesmo e continua de onde vc parou, e qr o
+github pq acho q vai ser melhor do q ficar baixando zip todas as vezes, quer q vc
+entre no git e vc mesmo já baixe e instale tudo no pc.
+
+**Sentinel:** GitHub CLI instalado, conta `oJCSOo` autenticada, repositório
+privado `sentinel-assistente` criado com tags. `AGENTS.md` e `ESTADO.md` definem
+o protocolo de continuidade.
+
+**Usuário:** quando eu falar "estou em um pc novo", vc instala tudo, entra no
+github, abre o sentinel pra eu ver — mas antes de fazer algo e abrir meus
+projetos vc tem q ter certeza q sou eu. por hora só por senha.
+
+**Sentinel:** criada a identidade por senha (só hash PBKDF2), scripts de
+verificação e `pc_novo.ps1` que prepara o PC em 7 passos.
+
+---
+
+## Sessão 2026-12-08 — PC do trabalho (Jonatha)
+
+**Local:** `C:\Sentinel2` (Windows, Python 3.15)
+**Branch:** `master` · **Versão:** `0.1.4-alpha.1`
+
+### Diálogo
+
+**Usuário:** não qr ter q falar OK, só qr apertar em [enter] com a senha e pronto.
+e token qr eles ilimitados. resolve isso que eu já fui.
+
+**Sentinel:** senha digitada uma vez libera o PC, `expira: null` (sem prazo).
+O `pc_novo.ps1` pede a senha e segue sozinho, sem segunda confirmação.
+Criado `scripts/bloquear_acesso.py` para revogar. 6 testes novos (total 19).
+
+**Usuário:** (volta) vamos continuar, atualize e instale tudo que é necessário e
+sempre salve tudo falado no chat e tudo no github.
+
+**Sentinel:** integrado com os commits do PC de ajustes (UI nova em
+`sentinel_app/ui/visual.py`), `qwen2.5:3b` instalado no Ollama, dependências
+Python conferidas, 19 testes OK e este `CHAT.md` atualizado.
+
+### Pendências registradas
+
+- Splash de identidade com animação de desbloqueio (pedido explícito).
+- Contexto local: clima e "o que está acontecendo hoje" na cidade.
+- Alpha 0.2: multi-provedor de IA e memória/contexto.
+- Modelo de visão `qwen2.5vl:3b` (opcional, ainda não instalado).

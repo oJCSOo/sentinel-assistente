@@ -63,12 +63,17 @@ if (-not $python) {
     Falha "Python nao encontrado. Instale o Python 3.10+ e rode este script de novo."
     exit 1
 }
-& $python (Join-Path $raiz "scripts\checar_identidade.py") | Out-Host
+$checagem = Join-Path $raiz "scripts\checar_identidade.py"
+& $python $checagem | Out-Host
 if ($LASTEXITCODE -ne 0) {
-    Write-Host ""
-    Aviso "Nenhuma alteracao foi feita neste PC."
-    Write-Host "Rode primeiro:  python scripts\verificar_identidade.py"
-    exit 1
+    # Acesso ainda nao liberado: pede a senha e segue sozinho, sem precisar de "OK".
+    Aviso "acesso ainda nao liberado neste PC"
+    & $python (Join-Path $raiz "scripts\verificar_identidade.py")
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host ""
+        Falha "Senha nao confirmada. Nenhuma alteracao foi feita neste PC."
+        exit 1
+    }
 }
 Ok "identidade confirmada"
 

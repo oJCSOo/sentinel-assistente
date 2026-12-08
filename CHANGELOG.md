@@ -2,6 +2,15 @@
 
 Todas as mudanças relevantes do Sentinel. Formato baseado em Keep a Changelog.
 
+## [0.1.4-alpha.1] - 2026-12-07
+
+### Identidade sem burocracia
+- Basta digitar a senha uma vez: o PC fica liberado e **nao expira mais**.
+- Removida a necessidade de confirmar "OK" no chat: o `pc_novo.ps1` pede a senha
+  e segue sozinho quando ela confere.
+- `scripts/bloquear_acesso.py`: revoga o acesso neste PC (para PC compartilhado).
+- 6 testes novos cobrindo senha certa/errada, token permanente e revogacao.
+
 ## [0.1.3-alpha.1] - 2026-12-07
 
 ### Continuidade e seguranca

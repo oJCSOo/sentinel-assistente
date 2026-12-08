@@ -1,19 +1,23 @@
 # -*- coding: utf-8 -*-
-"""Confere a senha de identidade sem guardar a senha (apenas hash PBKDF2)."""
+"""Confere a senha de identidade sem guardar a senha (apenas hash PBKDF2).
+
+Uso normal:  python scripts\\verificar_identidade.py
+Digitou a senha certa -> acesso liberado neste PC, sem prazo.
+Teste/automacao:  ... --stdin  (le a senha de uma linha do stdin)
+"""
 import base64
+import datetime
 import getpass
 import hashlib
 import hmac
 import json
 import os
 import sys
-import time
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 ARQ = Path(os.environ.get("SENTINEL_IDENTIDADE", RAIZ / "security" / "identidade.json"))
 TOKEN = Path(os.environ.get("SENTINEL_TOKEN", RAIZ / "security" / ".verificado"))
-VALIDADE_MIN = 15
 
 
 def carregar(caminho):
@@ -46,10 +50,14 @@ def main():
         print("SENHA INCORRETA")
         return 1
     TOKEN.parent.mkdir(parents=True, exist_ok=True)
-    TOKEN.write_text(json.dumps({"ok": True, "expira": time.time() + VALIDADE_MIN * 60}),
-                     encoding="utf-8")
+    TOKEN.write_text(json.dumps({
+        "ok": True,
+        "pc": os.environ.get("COMPUTERNAME", "local"),
+        "criado": datetime.datetime.now().isoformat(timespec="seconds"),
+        "expira": None,
+    }), encoding="utf-8")
     print("IDENTIDADE CONFIRMADA")
-    print(f"Liberado por {VALIDADE_MIN} minutos.")
+    print("Acesso liberado neste PC, sem prazo.")
     return 0
 
 
