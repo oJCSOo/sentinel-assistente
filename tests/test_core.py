@@ -4,7 +4,7 @@ import os
 import tempfile
 import unittest
 
-from sentinel_app.core import audit, config, permissions
+from sentinel_app.core import audit, config, identidade, memoria, permissions
 from sentinel_app.ai import ollama, provider
 
 
@@ -99,6 +99,63 @@ class TestMemoriaDaConversa(unittest.TestCase):
         msgs = ollama._mensagens("fim", None, None,
                                  [{"role": "user", "content": "a" * 5000}])
         self.assertEqual(len(msgs[0]["content"]), 800)
+
+
+class TestChaveDono(unittest.TestCase):
+    def setUp(self):
+        import pathlib
+        self.antigo = identidade.ARQ_DONO
+        self.pasta = tempfile.mkdtemp()
+        identidade.ARQ_DONO = pathlib.Path(self.pasta) / "dono.json"
+        identidade.criar_dono("ChaveDeTeste123", iteracoes=1000)
+
+    def tearDown(self):
+        identidade.ARQ_DONO = self.antigo
+
+    def test_aceita_maiusculas_e_minusculas(self):
+        self.assertTrue(identidade.e_chave_dono("chavedeteste123"))
+        self.assertTrue(identidade.e_chave_dono("CHAVEDETESTE123"))
+
+    def test_recusa_chave_errada(self):
+        self.assertFalse(identidade.e_chave_dono("outra chave"))
+        self.assertFalse(identidade.e_chave_dono(""))
+
+    def test_modo_dono_libera_qualquer_acao(self):
+        cfg = {"dono": True, "permissoes": {"executar_comandos": "nunca"}}
+        self.assertEqual(permissions.nivel(cfg, "executar_comandos"), "sempre")
+
+    def test_sem_dono_respeita_as_regras(self):
+        cfg = {"permissoes": {"executar_comandos": "nunca"}}
+        self.assertEqual(permissions.nivel(cfg, "executar_comandos"), "nunca")
+
+
+class TestMemoriaPersistente(unittest.TestCase):
+    def setUp(self):
+        self.antigo = memoria.ARQ
+        memoria.ARQ = os.path.join(tempfile.mkdtemp(), "memoria.jsonl")
+
+    def tearDown(self):
+        memoria.ARQ = self.antigo
+
+    def test_guarda_e_devolve_ultimas_trocas(self):
+        memoria.registrar("meu gato chama Nero", "Boa, Jonatha!")
+        memoria.registrar("qual o nome do meu gato?", "Nero.")
+        falas = memoria.recentes(4)
+        self.assertEqual([m["role"] for m in falas], ["user", "assistant", "user", "assistant"])
+        self.assertIn("Nero", falas[-1]["content"])
+
+    def test_busca_lembranca_antiga(self):
+        memoria.registrar("meu gato chama Nero", "Anotado.")
+        memoria.registrar("qual a previsão do tempo?", "Não sei ainda.")
+        achados = memoria.buscar("como está meu gato Nero?")
+        self.assertEqual(len(achados), 1)
+        self.assertIn("Nero", achados[0])
+
+    def test_limpar_apaga_tudo(self):
+        memoria.registrar("oi", "olá")
+        self.assertTrue(memoria.limpar())
+        self.assertEqual(memoria.recentes(5), [])
+        self.assertFalse(memoria.limpar())
 
 
 class TestProvider(unittest.TestCase):

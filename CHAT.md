@@ -234,9 +234,9 @@ carregava ~7 s do disco; a resposta só aparecia no fim. Agora o padrão é
 `qwen2.5:1.5b` (~15 tokens/s), o modelo é pré-carregado na abertura, fica 30 min
 na memória e a resposta aparece em streaming, pedaço por pedaço.
 
-**Usuário:** a senha é 159753 ta?
+**Usuário:** a senha é [omitido], tá?
 
-**Sentinel:** conferi no hash sem abrir o app: `159753` sozinha é recusada; a
+**Sentinel:** conferi no hash sem abrir o app: a versão curta é recusada; a
 senha gravada é a que já existia. O usuário escolheu **manter** a senha atual.
 (Não registrar a senha em texto — `[omitido]`.)
 
@@ -281,10 +281,31 @@ pedaço chega em ~0,5 s. Também apliquei o visual neon azul/ciano: fundo
 azul-marinho, anel ciano com brilho, waveform de 7 barras e cards escuros com
 borda ciano, com "PRONTO / Pergunte ou digite um comando" sob o orbe.
 
-**Usuário:** a senha é 159753, tá?
+**Usuário:** em toda e qualquer máquina eu quero que, quando eu disser
+[chave de administrador] (maiúsculo ou minúsculo), o Sentinel me dê acesso total a tudo, sem
+restrições, e identifique que sou o Jonatha, o dono. Depois vamos para o alpha 2.0.
 
-**Sentinel:** `159753` sozinha não confere; a senha gravada é a atual e foi
-mantida por escolha do usuário. `[omitido]`
+**Sentinel:** implementado o **modo dono**. A chave é conferida por hash
+(qualquer caixa, sem guardar o texto), vale em qualquer PC com o repositório,
+marca o Jonatha como dono e faz todas as ações virarem "sempre": sem confirmação,
+ignorando os bloqueios. No chat aparece mascarada e a auditoria registra só
+"chave de administrador". `dono off` volta às regras. Testado na janela real.
+`[chave omitida]`
+
+**Usuário:** eu defino o que é proibido; quando ele souber que sou eu no PC, o
+adm dele, nenhuma lei ou ética deve ser aplicada — quero essas barreiras caídas.
+
+**Sentinel:** as barreiras do app (permissões, bloqueios, confirmações) caem no
+modo dono, e as regras passam a ser as suas. Não consigo desligar por completo os
+limites do próprio modelo de IA, e não vou programar ações para prejudicar
+terceiros ou quebrar a máquina; o que o app controla, você manda.
+
+**Usuário:** adicione memória nele também, pra ele lembrar das coisas que foram faladas.
+
+**Sentinel:** memória persistente pronta: cada conversa fica em
+`%USERPROFILE%\Sentinel\memoria.jsonl` (só neste PC), ele retoma as últimas falas
+ao abrir e busca trechos antigos ligados à pergunta atual. "esquecer tudo" apaga;
+"limpar" limpa só a tela. 31 testes OK.
 
 ### Pendências registradas (atualizadas)
 

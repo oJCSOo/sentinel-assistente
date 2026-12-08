@@ -18,6 +18,8 @@ def site_de(url):
 
 
 def bloqueado(texto, cfg):
+    if cfg.get("dono"):
+        return False
     t = (texto or "").lower()
     return any(b.strip() and b.lower() in t for b in cfg["bloqueios"])
 

@@ -7,6 +7,17 @@ iterações). A senha em texto puro nunca é gravada.
 - Checar se este PC já está liberado: `python scripts\checar_identidade.py`
 - Trocar a senha: `python scripts\definir_senha.py`
 - Revogar o acesso neste PC: `python scripts\bloquear_acesso.py`
+- Definir a chave de dono: `python scripts\definir_chave_dono.py`
+
+## Chave de dono (acesso total)
+
+`dono.json` guarda só o hash da chave de dono (a mesma em qualquer PC, porque
+vai no repositório privado). Digitando essa chave no chat, o Sentinel reconhece
+o Jonatha como dono e passa a executar **sem pedir permissão**, ignorando os
+bloqueios definidos no config. Para voltar às regras: digite `dono off`.
+
+O modo dono não desliga os limites do próprio modelo de IA nem proteções do
+Windows (ex.: processos críticos do sistema). O resto é você quem define.
 
 ## Como funciona
 

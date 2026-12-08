@@ -18,6 +18,7 @@ from ..ai import provider as ia
 from ..game import catalog as jogos
 from ..core import audit
 from ..core import identidade
+from ..core import memoria
 from . import visual
 from ..core import (APP, VERSAO, norm, log, saudacao, nivel, fmt_tempo, hoje, NIVEIS,
                     PERMISSOES_DESC, PASTA, ARQ_CONFIG, PASTA_CACHE, ARQ_LOG, PORTA_INSTANCIA)
@@ -80,7 +81,7 @@ class App:
         self.aguardando = None
         self.resultados = []
         self.historico, self.pos_hist = [], 0
-        self.conversa = []
+        self.conversa = memoria.recentes(10)
         self.visivel, self.tray = True, None
         self.fotos, self.tiles = [], {}
         self.pool = ThreadPoolExecutor(max_workers=4)
@@ -647,7 +648,8 @@ class App:
         self.root.after(60, self._ph_restaurar)
         self.historico.append(texto)
         self.pos_hist = len(self.historico)
-        self._escrever(texto, "usuario")
+        chave = identidade.e_chave_dono(texto)
+        self._escrever("\u2022\u2022\u2022\u2022\u2022\u2022" if chave else texto, "usuario")
         if self.aguardando:
             h, self.aguardando = self.aguardando, None
             if h(texto):
@@ -662,7 +664,9 @@ class App:
             self.fotos.clear()
             self.conversa.clear()
             return
-        threading.Thread(target=self._executar, args=(lambda: self.responder(texto), texto), daemon=True).start()
+        rotulo = "chave de administrador" if chave else texto
+        threading.Thread(target=self._executar, args=(lambda: self.responder(texto), rotulo),
+                         daemon=True).start()
 
     def _executar(self, fn, texto=None):
         try:
@@ -1119,10 +1123,33 @@ class App:
             return self.cmd_limpar_temp()
         return None
 
+    def _ativar_dono(self):
+        """Chave de dono: acesso total, sem restrições, e me chama de Jonatha."""
+        self.cfg["dono"] = True
+        nucleo.salvar_config(self.cfg)
+        self.perfil["dono"] = True
+        self.perfil["nome"] = "Jonatha"
+        nucleo.salvar_perfil(self.perfil)
+        log("modo dono ativado pela chave")
+        return ("Acesso total liberado, Jonatha. Você é o dono: executo sem pedir "
+                "permissão e ignoro seus bloqueios. Para voltar às regras, diga 'dono off'.")
+
+    def _desativar_dono(self):
+        self.cfg["dono"] = False
+        nucleo.salvar_config(self.cfg)
+        self.perfil["dono"] = False
+        nucleo.salvar_perfil(self.perfil)
+        log("modo dono desativado")
+        return "Modo dono desligado. Volto a pedir confirmação nas ações sensíveis."
+
     def responder(self, texto, via_ia=False):
         c = self.cfg
         t = texto.strip()
         n = norm(t)
+        if identidade.e_chave_dono(t):
+            return self._ativar_dono()
+        if n in ("dono off", "sair do modo dono", "desativar dono", "modo dono off"):
+            return self._desativar_dono()
         cmd, _, arg = t.partition(" ")
         cn, arg = norm(cmd), arg.strip()
         if cn not in CMDS:  # tolera erro de digitação: 'diagnostco' -> 'diagnostico'
@@ -1179,7 +1206,7 @@ class App:
             nucleo.salvar_perfil(self.perfil)
             return "Registro de uso " + ("LIGADO." if n.endswith("on") else "DESLIGADO (também desliga dicas por programa).")
         if n == "esquecer tudo":
-            return self.confirmar("Vou apagar seu perfil (uso, buscas, histórico) e o cache de miniaturas.", self._esquecer)
+            return self.confirmar("Vou apagar seu perfil (uso, buscas, histórico), a memória das conversas e o cache de miniaturas.", self._esquecer)
         if n in ("auditoria", "registro de acoes", "acoes"):
             return self.cmd_auditoria()
         if cn == "observar":
@@ -1243,12 +1270,15 @@ class App:
             # Resposta em tempo real: os pedaços aparecem conforme o modelo escreve.
             self.q.put(("stream", ""))
             try:
+                lembretes = memoria.buscar(t)
                 resposta = cerebro.conversar(c, t, self.perfil["nome"], self._pedaco,
-                                             max_tokens=300, historico=self.conversa)
+                                             max_tokens=300, historico=self.conversa,
+                                             lembretes=lembretes)
                 if resposta:
                     self.conversa = (self.conversa
                                      + [{"role": "user", "content": t},
                                         {"role": "assistant", "content": resposta}])[-12:]
+                    memoria.registrar(t, resposta)
             except RuntimeError as e:
                 return str(e)
             finally:
@@ -1471,13 +1501,15 @@ class App:
         self.perfil.clear()
         self.perfil.update(nucleo._mesclar(nucleo.PERFIL_PADRAO, {}))
         nucleo.salvar_perfil(self.perfil)
+        memoria.limpar()
+        self.conversa.clear()
         if os.path.isdir(PASTA_CACHE):
             for a in os.listdir(PASTA_CACHE):
                 try:
                     os.remove(os.path.join(PASTA_CACHE, a))
                 except OSError:
                     pass
-        return "Pronto: perfil e cache apagados. Seu nome e consentimentos também; vou perguntar de novo na próxima vez."
+        return "Pronto: perfil, memória das conversas e cache apagados. Seu nome e consentimentos também; vou perguntar de novo na próxima vez."
 
     def cmd_ia(self):
         c = self.cfg

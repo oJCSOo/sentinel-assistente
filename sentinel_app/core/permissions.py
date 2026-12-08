@@ -24,6 +24,11 @@ PERMISSOES_DESC = {
 
 
 def nivel(cfg, acao):
-    """Nível efetivo de uma ação ('sempre' | 'perguntar' | 'nunca')."""
+    """Nível efetivo de uma ação ('sempre' | 'perguntar' | 'nunca').
+
+    Modo dono (chave ADM): tudo é 'sempre', sem perguntar.
+    """
+    if cfg.get("dono"):
+        return "sempre"
     n = (cfg.get("permissoes") or {}).get(acao, "perguntar")
     return n if n in NIVEIS else "perguntar"

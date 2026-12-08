@@ -13,6 +13,7 @@ _trava = threading.RLock()
 
 CONFIG_PADRAO = {
     "schema_version": 4,
+    "dono": False,
     "intervalo_checagem": 60,
     "limite_ram": 85,
     "limite_cpu": 90,

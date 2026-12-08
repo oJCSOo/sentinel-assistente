@@ -1,9 +1,9 @@
 # ESTADO ATUAL — SENTINEL
 
-**Atualizado:** 2026-12-08 (memória da conversa, IA 3b em streaming e visual neon)
-**Versão:** `0.1.6-alpha.1`
+**Atualizado:** 2026-12-08 (modo dono com acesso total)
+**Versão:** `0.1.7-alpha.1`
 **Branch:** `master`
-**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`, `v0.1.6-alpha.1`
+**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`, `v0.1.6-alpha.1`, `v0.1.7-alpha.1`
 **GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
 
 ## O que está pronto
@@ -17,14 +17,19 @@
   GitHub → clone → dependências → testes → abrir o Sentinel). Pede a senha e
   **segue sozinho**, sem confirmação extra. Testado ponta a ponta.
 - `scripts/abrir_sentinel.ps1`: abre o Sentinel desacoplado do terminal.
+- **Modo dono**: a chave de administrador (qualquer caixa) reconhece o Jonatha
+  como dono, libera tudo sem perguntar e ignora bloqueios. Guardada só como hash
+  em `security/dono.json`; `dono off` volta às regras. Chave mascarada no chat e
+  na auditoria.
 - **UI nova** (`sentinel_app/ui/visual.py`): dashboard translúcido, maximizado,
   orbe animado, cards de vidro desenhados com PIL, DPI awareness.
 - **Splash de identidade**: orbe em fundo preto, senha no próprio splash, animação
   de desbloqueio (anel verde cresce) e só então o dashboard. PC já liberado entra
   direto, sem splash.
-- **IA em streaming com memória**: a resposta aparece conforme o modelo escreve e
-  o Sentinel lembra das últimas trocas da conversa (só na sessão). Modelo padrão
-  `qwen2.5:3b`, pré-carregado na abertura, `keep_alive` 30 min.
+- **IA em streaming com memória**: a resposta aparece conforme o modelo escreve.
+  O Sentinel lembra da conversa atual **e das anteriores** (arquivo local
+  `memoria.jsonl`; "esquecer tudo" apaga). Modelo padrão `qwen2.5:3b`,
+  pré-carregado na abertura, `keep_alive` 30 min.
 - **Atalhos naturais** sem IA (hora, data, abrir, pesquisar, notícias, dicas,
   diagnóstico, limpar temporários): resposta instantânea; perguntas gerais vão
   sempre para a IA.
@@ -32,7 +37,7 @@
 - Frase "Tudo roda no seu PC" removida da interface, onboarding e docs.
 - Auditoria em `%USERPROFILE%\Sentinel\auditoria.jsonl` + comando `auditoria`.
 - Config migrado (`schema_version: 4`), versão unificada.
-- **24 testes automatizados** passando (18 do núcleo + 6 de identidade).
+- **31 testes automatizados** passando (25 do núcleo + 6 de identidade).
 - IA local: `qwen2.5:3b` de texto (padrão) e `qwen2.5:1.5b` para respostas mais rápidas.
 - Registros: [`CHAT.md`](CHAT.md), [`docs/sessao-2026-12-07.md`](docs/sessao-2026-12-07.md).
 - Entrega portátil em `C:\Users\COORD\Documents\Sentinel_para_levar`
@@ -71,8 +76,8 @@ Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria e
 
 ## Pendente imediato
 
-- **Alpha 0.2** (próximo pedido do usuário): multi-provedor de IA, memória
-  persistente entre sessões e entrada por voz ("escuta").
+- **Alpha 0.2** (próximo pedido do usuário): multi-provedor de IA e entrada por
+  voz ("escuta").
 - **Contexto local** (nova etapa, não "versão futura"): localização, temperatura
   / previsão do tempo e "o que está acontecendo hoje" na cidade (notícias/eventos).
 - Modelo de visão (`qwen2.5vl:3b`) ainda não instalado — só o de texto.
@@ -131,6 +136,8 @@ Ao abrir o OpenCode na pasta clonada, ler `ESTADO.md` e `CHAT.md` primeiro.
 
 ## Histórico recente
 
+- `0.1.7-alpha.1` — modo dono: chave de administrador libera tudo sem perguntar,
+  identifica o Jonatha e ignora bloqueios; auditoria e chat mascarados.
 - `0.1.6-alpha.1` — memória da conversa, prompt de conversa real, `qwen2.5:3b`
   em streaming, atalhos só por verbo explícito e visual neon azul/ciano.
 - `0.1.5-alpha.1` — splash de identidade com orbe e desbloqueio, IA em streaming

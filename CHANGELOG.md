@@ -2,6 +2,29 @@
 
 Todas as mudanças relevantes do Sentinel. Formato baseado em Keep a Changelog.
 
+## [0.1.7-alpha.1] - 2026-12-08
+
+### Memória que fica
+- O Sentinel agora **lembra das conversas entre sessões**: cada troca é guardada
+  em `%USERPROFILE%\Sentinel\memoria.jsonl`, só neste PC.
+- Ao abrir, ele retoma as últimas falas; ao perguntar, busca trechos antigos
+  relacionados (por palavra) e usa como contexto.
+- "esquecer tudo" apaga a memória (com confirmação); "limpar" limpa só a tela.
+- Testes cobrindo gravar/retomar, busca de lembrança e apagar.
+
+### Modo dono (chave ADM)
+- Chave de dono (maiúsculas e minúsculas valem o mesmo) ativa o **acesso total**:
+  o Sentinel reconhece o Jonatha como dono, executa sem pedir permissão
+  (tudo vira "sempre") e ignora os bloqueios do config.
+- A chave não fica em texto: `security/dono.json` guarda só hash PBKDF2
+  (600 mil iterações + salt), e vale em qualquer PC com o repositório.
+- No chat a chave aparece mascarada e a auditoria registra apenas
+  "chave de administrador" (nunca o texto).
+- `dono off` volta às regras normais. O modo dono fica gravado no PC.
+- `scripts/definir_chave_dono.py` troca a chave.
+- Limites que continuam: o próprio modelo de IA e processos críticos do Windows.
+- 31 testes (4 de dono + 3 de memória persistente + 3 de memória da sessão).
+
 ## [0.1.6-alpha.1] - 2026-12-08
 
 ### Inteligência e memória
