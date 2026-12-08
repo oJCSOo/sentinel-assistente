@@ -1,7 +1,7 @@
 # ESTADO ATUAL — SENTINEL
 
-**Atualizado:** 2026-12-07 (sessão no PC do trabalho)
-**Versão:** `0.1.3-alpha.1`
+**Atualizado:** 2026-12-07 (sessão no PC de ajustes — Gessica)
+**Versão:** `0.1.3-alpha.1` (UI nova em desenvolvimento)
 **Branch:** `master`
 **Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`
 **GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
@@ -24,13 +24,29 @@
 - Entrega portátil em `C:\Users\COORD\Documents\Sentinel_para_levar`
   (zip completo + bundle Git + LEIA-ME).
 
+## UI nova (sessão de 2026-12-07)
+
+- Módulo `sentinel_app/ui/visual.py` (Tkinter + PIL), separado da lógica.
+- Fundo crepuscular gerado por código; cards de vidro arredondados desenhados
+  com PIL (3x + redução = sem serrilhado) e compostos sobre o fundo.
+- Orbe central com anel gradiente e barras animadas.
+- Painéis: Sistema (CPU/RAM/Disco), Atalhos, Sentinel (conversa) e entrada pílula.
+- Abre **maximizado** e recalcula o layout no redimensionamento.
+- `sentinel.py` declara DPI awareness antes de criar a janela (texto nítido).
+- Registro completo da sessão: [`docs/sessao-2026-12-07.md`](docs/sessao-2026-12-07.md).
+
 
 ## Pendente imediato
 
-- **Interface:** Jonatha **não gostou** da UI atual. Quer algo **mais tecnológico**.
-  Ele pediu para **não alterar agora**; a próxima atualização deve focar nisso.
-  Não mexer na UI até ele pedir.
-- Alpha 0.2 (quando ele autorizar): abstração multi-provedor de IA e memória/contexto.
+- **UI nova em andamento** (`sentinel_app/ui/visual.py`): dashboard translúcido,
+  maximizado, com orbe animado. Base já funcional; falta refinar e validar.
+- **Splash de identidade** (pedido explícito): abrir mostrando **só o orbe**
+  animado em fundo preto; após confirmar a identidade, tocar uma **animação de
+  desbloqueio** que nasce no círculo e revela o dashboard.
+- **Contexto local** (nova etapa, não "versão futura"): localização, temperatura
+  / previsão do tempo e "o que está acontecendo hoje" na cidade (notícias/eventos).
+- Corrigir o nome do perfil (está "Oi"; saudação aparece "Olá, Oi.").
+- Alpha 0.2: abstração multi-provedor de IA e memória/contexto (depois do acima).
 
 ## Fluxo de continuidade
 
@@ -88,3 +104,8 @@ Ao abrir o OpenCode na pasta clonada, ler este arquivo primeiro.
 - `9bdf948` — corrige aviso de IA nas boas-vindas.
 - `6ff83cc` — Alpha 0.1: pacote modular, auditoria, correções e testes.
 - `bcd7888` — baseline do estado encontrado.
+
+## Registros de sessão
+
+- [`docs/sessao-2026-12-07.md`](docs/sessao-2026-12-07.md) — PC de ajustes,
+  UI nova (dashboard), correções de DPI/tela e pendências combinadas.
