@@ -43,7 +43,7 @@ NAO = {"nao", "n", "no", "cancelar", "cancela", "agora nao"}
 CMDS = ["pesquisar", "pesquisa", "busca", "buscar", "procura", "procurar", "imagem", "imagens", "foto", "fotos",
         "noticia", "noticias", "novidade", "novidades", "ler", "resumir", "abrir", "fechar", "encerrar", "executar",
         "dicas", "app", "apps", "permissao", "permissoes", "bloquear", "liberar", "bloqueios", "meunome", "observar",
-        "modelo", "ajuda", "sobre", "ia", "atalho", "autostart", "config", "recarregar", "hora", "data", "processos",
+        "modelo", "provedor", "modo", "ajuda", "sobre", "ia", "atalho", "autostart", "config", "recarregar", "hora", "data", "processos",
         "erros", "inicio", "diagnostico", "limpar", "sair", "esquecer", "registro", "auditoria"]
 MULTI = ["limpar temporarios", "esquecer tudo", "registro on", "registro off", "observar parar",
          "autostart on", "autostart off", "autostart status"]
@@ -1125,23 +1125,15 @@ class App:
         return None
 
     def _ativar_dono(self):
-        """Chave de dono: acesso total, sem restrições, e me chama de Jonatha."""
+        """Libera o modo administrador apenas durante esta execução."""
         self.cfg["dono"] = True
-        nucleo.salvar_config(self.cfg)
-        self.perfil["dono"] = True
-        self.perfil["nome"] = "Jonatha"
-        nucleo.salvar_perfil(self.perfil)
-        log("modo dono ativado pela chave")
-        return ("Acesso total liberado, Jonatha. Você é o dono: executo sem pedir "
-                "permissão e ignoro seus bloqueios. Para voltar às regras, diga 'dono off'.")
+        log("modo administrador ativado pela chave")
+        return "Acesso de administrador liberado."
 
     def _desativar_dono(self):
         self.cfg["dono"] = False
-        nucleo.salvar_config(self.cfg)
-        self.perfil["dono"] = False
-        nucleo.salvar_perfil(self.perfil)
-        log("modo dono desativado")
-        return "Modo dono desligado. Volto a pedir confirmação nas ações sensíveis."
+        log("modo administrador desativado")
+        return "Acesso de administrador encerrado."
 
     def responder(self, texto, via_ia=False):
         c = self.cfg
@@ -1212,6 +1204,28 @@ class App:
             return self.cmd_auditoria()
         if cn == "observar":
             return self.cmd_observar(arg)
+        if cn == "provedor" and arg:
+            nome_provedor = norm(arg).replace(" ", "")
+            nomes_validos = ("ollama", "openai", "openrouter", "gemini", "deepseek", "groq", "custom")
+            if nome_provedor not in nomes_validos:
+                return "Provedores: ollama, openai, openrouter, gemini, deepseek, groq ou custom."
+            c["ia"]["provedor"] = nome_provedor
+            nucleo.salvar_config(c)
+            if nome_provedor == "ollama":
+                return "Provedor selecionado: Ollama local."
+            from ..ai import cloud
+            st = cloud.status(c)
+            if st["ok"]:
+                return f"Provedor selecionado: {nome_provedor} · modelo {st['modelo']}."
+            return f"Provedor selecionado: {nome_provedor}. {st.get('motivo', '')}"
+
+        if cn == "modo" and arg:
+            modo = norm(arg)
+            if modo not in ("normal", "tecnico"):
+                return "Use: modo normal ou modo tecnico."
+            c["ia"]["modo_resposta"] = modo
+            nucleo.salvar_config(c)
+            return "Modo de resposta: " + ("técnico (respostas detalhadas)." if modo == "tecnico" else "normal.")
         if cn == "modelo" and len(arg.split()) == 2:
             tipo, nome = arg.split()
             if tipo in ("texto", "visao"):
@@ -1284,14 +1298,34 @@ class App:
         if atalho:
             return atalho
 
+        modo = c.get("ia", {}).get("modo_resposta", "normal")
+        if n.startswith("resposta tecnica:") or n.startswith("resposta técnica:"):
+            modo = "tecnico"
+            t = t.split(":", 1)[1].strip()
+        if not via_ia and c.get("ia", {}).get("ativa", True) and (c.get("ia", {}).get("provedor") or "ollama") != "ollama":
+            from ..ai import cloud
+            status_nuvem = cloud.status(c)
+            if not status_nuvem.get("ok"):
+                return status_nuvem.get("motivo", "Configure a chave de API e reinicie o Sentinel.")
+            self.q.put(("stream", ""))
+            try:
+                resposta = cloud.conversar(c, t, self.perfil["nome"], self._pedaco, historico=self.conversa, lembretes=memoria.buscar(t), modo=modo)
+                if resposta:
+                    self.conversa = (self.conversa + [{"role": "user", "content": t}, {"role": "assistant", "content": resposta}])[-12:]
+                    memoria.registrar(t, resposta)
+            except RuntimeError as e:
+                return str(e)
+            finally:
+                self.q.put(("stream_fim", None))
+            return ""
         if not via_ia and ia.texto_disponivel(c, cerebro):
             # Resposta em tempo real: os pedaços aparecem conforme o modelo escreve.
             self.q.put(("stream", ""))
             try:
                 lembretes = memoria.buscar(t)
                 resposta = cerebro.conversar(c, t, self.perfil["nome"], self._pedaco,
-                                             max_tokens=300, historico=self.conversa,
-                                             lembretes=lembretes)
+                                             max_tokens=1200 if modo == "tecnico" else 300, historico=self.conversa,
+                                             lembretes=lembretes, modo=modo)
                 if resposta:
                     self.conversa = (self.conversa
                                      + [{"role": "user", "content": t},
@@ -1531,17 +1565,25 @@ class App:
 
     def cmd_ia(self):
         c = self.cfg
+        selecionado = (c.get("ia", {}).get("provedor") or "ollama").lower()
+        if selecionado != "ollama":
+            from ..ai import cloud
+            st = cloud.status(c)
+            if not st.get("ok"):
+                return "Provedor: " + selecionado.upper() + " · INDISPONÍVEL\\n" + st.get("motivo", "Configuração incompleta")
+            return ("Provedor: " + selecionado.upper() + " · ATIVO\\nModelo: " + st["modelo"] +
+                    "\\nChave: variável de ambiente " + st["chave_env"] +
+                    "\\nModo de resposta: " + c["ia"].get("modo_resposta", "normal"))
         st = cerebro.status(c, True)
         if not st["ok"]:
-            return ("Ollama: DESLIGADO (" + st.get("motivo", "") + ").\nPra ligar (opcional, tudo offline):\n"
-                    "  1) Instale o Ollama: ollama.com\n"
-                    f"  2) No terminal: ollama pull {c['ia']['modelo_texto']}   (conversa/resumos)\n"
-                    f"  3) No terminal: ollama pull {c['ia']['modelo_visao']}   (observar tela)\n"
-                    "Troque os modelos com: modelo texto <nome>  /  modelo visao <nome>")
-        return (f"Ollama: ATIVO. Modelos instalados: {', '.join(st['modelos']) or 'nenhum'}.\n"
-                f"Texto: {c['ia']['modelo_texto']} {'OK' if cerebro.tem_modelo(c, c['ia']['modelo_texto']) else '(não instalado)'}\n"
-                f"Visão: {c['ia']['modelo_visao']} {'OK' if cerebro.tem_modelo(c, c['ia']['modelo_visao']) else '(não instalado)'}")
-
+            return ("Ollama: DESLIGADO (" + st.get("motivo", "") + ").\\nPra ligar (opcional, tudo offline):\\n"
+                    "  1) Instale o Ollama: ollama.com\\n"
+                    "  2) No terminal: ollama pull " + c["ia"]["modelo_texto"] + " (conversa/resumos)\\n"
+                    "  3) No terminal: ollama pull " + c["ia"]["modelo_visao"] + " (observar tela)")
+        return ("Ollama: ATIVO. Modelos instalados: " + (", ".join(st["modelos"]) or "nenhum") + ".\\n"
+                "Texto: " + c["ia"]["modelo_texto"] + (" OK" if cerebro.tem_modelo(c, c["ia"]["modelo_texto"]) else " (não instalado)") + "\\n"
+                "Visão: " + c["ia"]["modelo_visao"] + (" OK" if cerebro.tem_modelo(c, c["ia"]["modelo_visao"]) else " (não instalado)") + "\\n"
+                "Modo de resposta: " + c["ia"].get("modo_resposta", "normal"))
     def cmd_sobre(self):
         return (f"ONDE RODO: neste PC, como programa comum. Sem servidor, conta ou nuvem.\n"
                 f"DADOS: {PASTA}\n  config.json (suas regras), perfil.json (nome, uso por programa, buscas), "

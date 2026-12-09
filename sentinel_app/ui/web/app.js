@@ -56,6 +56,63 @@
     t._t = setTimeout(() => t.classList.remove("on"), 2600);
   }
 
+  function definirAdmin(ativo) {
+    body.dataset.admin = ativo ? "true" : "false";
+    const tag = $("#donoTag");
+    if (tag) {
+      tag.classList.toggle("hidden", !ativo);
+      tag.textContent = ativo ? "ADMIN" : "DONO";
+    }
+    if (!ativo) $("#adminPanel").classList.add("hidden");
+  }
+
+  function abrirPainelAdmin() {
+    if (body.dataset.admin !== "true") return;
+    $("#adminPanel").classList.remove("hidden");
+    carregarProvedor();
+  }
+
+  async function carregarProvedor() {
+    if (body.dataset.admin !== "true") return;
+    try {
+      const r = await comPrazo(pywebview.api.ia(), 6000);
+      if (r && r.provedor) $("#providerSelect").value = r.provedor;
+      $("#providerStatus").textContent = r && r.ok
+        ? "Conectável · " + (r.modelo || r.provedor)
+        : "Não configurado ou indisponível: " + ((r && (r.erro || r.motivo)) || "verifique o provedor");
+    } catch (e) {
+      $("#providerStatus").textContent = "Não foi possível consultar o provedor.";
+    }
+  }
+
+  async function aplicarProvedor() {
+    const nome = $("#providerSelect").value;
+    $("#providerStatus").textContent = "Aplicando…";
+    try {
+      const r = await comPrazo(pywebview.api.selecionar_provedor(nome), 6000);
+      if (!r || !r.ok) throw new Error((r && r.erro) || "Falha ao selecionar.");
+      toast("Provedor selecionado: " + nome + ". Reinicie a conversa para usar a nova configuração.");
+      await carregarProvedor();
+    } catch (e) {
+      $("#providerStatus").textContent = e.message;
+    }
+  }
+
+  async function carregarCodigo() {
+    if (body.dataset.admin !== "true") return;
+    const caminho = $("#sourceSelect").value;
+    $("#sourceText").textContent = "Carregando…";
+    $("#sourceViewer").classList.remove("hidden");
+    try {
+      const r = await comPrazo(pywebview.api.codigo_fonte(caminho), 8000);
+      if (!r || !r.ok) throw new Error((r && r.erro) || "Não foi possível ler esse arquivo.");
+      $("#sourceName").textContent = caminho;
+      $("#sourceText").textContent = r.conteudo;
+    } catch (e) {
+      $("#sourceText").textContent = "Erro: " + e.message;
+    }
+  }
+
   // ---------------------------------------------------------------- estados
   function mostrarOrbe() {
     body.dataset.view = "orbe";
@@ -220,6 +277,15 @@
       case "abrir":
         toast("Abrindo no navegador…");
         break;
+      case "admin":
+        definirAdmin(!!ev.ativo);
+        if (ev.ativo) {
+          toast("Acesso liberado.");
+          abrirPainelAdmin();
+        } else {
+          toast("Acesso encerrado.");
+        }
+        break;
       case "sair":
         break;
     }
@@ -265,7 +331,7 @@
     pronto = true;
 
     $("#versao").textContent = dados.versao || "";
-    if (dados.dono) $("#donoTag").classList.remove("hidden");
+    definirAdmin(!!dados.dono);
     if (dados.nome) {
       $("#sub").textContent = "Fale comigo, " + dados.nome + ".";
     }
@@ -380,6 +446,15 @@
     $("#clock").textContent = agora();    setInterval(() => { $("#clock").textContent = agora(); }, 15000);
 
     $("#send").onclick = enviar;
+    $("#donoTag").onclick = abrirPainelAdmin;
+    $("#adminClose").onclick = () => $("#adminPanel").classList.add("hidden");
+    $("#providerApply").onclick = aplicarProvedor;
+    $("#sourceLoad").onclick = carregarCodigo;
+    $("#adminExit").onclick = () => {
+      $("#adminPanel").classList.add("hidden");
+      $("#txt").value = "dono off";
+      enviar();
+    };
     $("#btnMin").onclick = () => pywebview.api.minimizar();
     $("#btnClose").onclick = () => pywebview.api.sair();
     $("#irOrbe").onclick = voltarOrbe;

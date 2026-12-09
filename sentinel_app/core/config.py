@@ -12,7 +12,7 @@ from .permissions import NIVEIS, PERMISSOES_PADRAO, PERMISSOES_DESC
 _trava = threading.RLock()
 
 CONFIG_PADRAO = {
-    "schema_version": 5,
+    "schema_version": 6,
     "dono": False,
     "cidade": "",              # vazio = descobre pela internet (wttr.in)
     "intervalo_checagem": 60,
@@ -41,7 +41,8 @@ CONFIG_PADRAO = {
                    "winlogon.exe", "lsass.exe", "services.exe", "dwm.exe",
                    "python.exe", "pythonw.exe", "sentinel.exe", "ollama.exe"],
     "ia": {"ativa": True, "url": "http://127.0.0.1:11434",
-           "modelo_texto": "qwen2.5:3b", "modelo_visao": "qwen2.5vl:3b", "timeout": 120},
+           "modelo_texto": "qwen2.5:3b", "modelo_visao": "qwen2.5vl:3b", "timeout": 120,
+           "provedor": "ollama", "modo_resposta": "normal", "provedores": {}},
     "observacao": {"intervalo_s": 30, "largura_max": 1280, "dicas_max_por_hora": 20,
                    "titulos_nunca_capturar": ["senha", "password", "banco", "bank", "pix",
                                               "login", "entrar", "carteira", "wallet"]},
@@ -126,7 +127,11 @@ def migrar_config(antigo):
             cfg["ia"]["modelo_texto"] = "qwen2.5:3b"
     # v5: contexto local (cidade para o clima)
     cfg.setdefault("cidade", "")
-    cfg["schema_version"] = 5
+    ia = cfg.setdefault("ia", {})
+    ia.setdefault("provedor", "ollama")
+    ia.setdefault("modo_resposta", "normal")
+    ia.setdefault("provedores", {})
+    cfg["schema_version"] = 6
     return cfg
 
 

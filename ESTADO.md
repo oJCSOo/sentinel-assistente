@@ -1,11 +1,12 @@
 # ESTADO ATUAL — SENTINEL
 
-**Atualizado:** 2026-12-09 (interface web + contexto local + Alpha 2.0 iniciada)
-**Versão:** `0.2.0-alpha.1`
-**Branch:** `master`
+**Atualizado:** 2026-12-09 (Alpha 2.0 — painel admin e provedores em implementação)
+**Versão:** `0.2.0-alpha.2` (prévia em branch; não integrada à master)
+**Branch:** `alpha-2/multi-provider` (base `master`)
 **Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`, `v0.1.6-alpha.1`, `v0.1.7-alpha.1`, `v0.2.0-alpha.1`
 **GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
-**Commit da versão:** `2201acc` — interface web, orbe 3D e contexto local (enviado).
+**Base estável:** `master` · commit `2201acc` (Alpha 0.2.0-alpha.1).
+**Trabalho Alpha 2.0:** branch `alpha-2/multi-provider`; multi-provedor, modo técnico, painel admin web, seletor visual de provedor e leitor de código-fonte somente leitura. PR #1 aberto para revisão: https://github.com/oJCSOo/sentinel-assistente/pull/1.
 **Executável:** `C:\SentinelApp\Sentinel.exe` 0.2.0-alpha.1, testado nesta máquina em 09/12.
 
 ## O que está pronto
@@ -86,9 +87,21 @@ Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria e
 
 ## Pendente imediato
 
-- **Alpha 2.0 em andamento**: multi-provedor de IA (Ollama + nuvem opcional) e
-  demais recursos locais. Voz/"escuta" fica para depois (não há microfone para
-  testar neste PC).
+- **Alpha 2.0 em andamento (branch `alpha-2/multi-provider`)**: camada de nuvem para
+  OpenAI, OpenRouter, Gemini, DeepSeek, Groq e endpoint compatível; Ollama segue
+  padrão. Comandos `provedor <nome>`, `modo tecnico|normal` e prefixo
+  `resposta técnica:`. Chaves lidas por variáveis de ambiente, não gravadas no
+  config. CI do GitHub Actions: 39 testes aprovados (Python 3.12).
+  Limitações: visão e chamadas de ferramentas seguem no Ollama; sem fallback automático. O seletor visual troca o provedor, mas as chaves continuam em variáveis de ambiente. O leitor de código é somente leitura; atualização automática e gerenciamento multi-máquina ainda não foram implementados. Voz fica para depois.
+- Implementado nesta rodada (aguardando teste visual no Windows): painel de administrador com expansão radial a partir do centro da orbe, paleta experimental verde/vermelha, seletor visual de provedor e leitor de código-fonte somente leitura com lista permitida. Ativar o modo dono não sobrescreve o nome salvo no perfil.
+- Próximas prioridades do Alpha 2.0: validar a UI no Windows; cadastrar credenciais com armazenamento seguro; fallback controlado; pesquisa web com fontes; atualização do app com prévia/diff/testes/aprovação/rollback; memória factual de contatos; agente por PC, pareamento criptografado e painel da máquina-mestre.
+- Multi-máquina: arquitetura pretendida com um agente por PC, dispositivo mestre,
+  pareamento autenticado, canal criptografado, revogação e auditoria; sem acesso
+  remoto invisível ou irrestrito por padrão.
+- Memória de pessoas: guardar fatos objetivos com origem e contexto; não inferir
+  atributos sensíveis de terceiros (por exemplo, orientação sexual).
+- Identidade: nome salvo no perfil e autenticação por senha/hash não equivalem a
+  reconhecimento facial ou de voz. Voz permanece adiada por falta de microfone.
 - Contexto local evoluir: previsão de vários dias, lembretes do dia e notícias
   da cidade (sem inventar integrações).
 - Modelo de visão (`qwen2.5vl:3b`) ainda não instalado — só o de texto.

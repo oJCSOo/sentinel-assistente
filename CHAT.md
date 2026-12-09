@@ -382,3 +382,102 @@ Petrolina, DONO e orbe aparecendo, sem pedir senha de novo.
 - Evoluir contexto: previsão de vários dias, lembretes e notícias da cidade.
 - Modelo de visão `qwen2.5vl:3b` (opcional, ainda não instalado).
 
+
+---
+
+## Sessão 2026-12-09 — Alpha 2.0 (ChatGPT + GitHub)
+
+**Repositório:** `oJCSOo/sentinel-assistente` · **Branch:** `alpha-2/multi-provider`
+
+### Pedidos e decisões desta sessão
+
+**Usuário:** conectou o GitHub para que o assistente trabalhe diretamente no repositório.
+
+**Usuário:** iniciou a Alpha 2.0 com foco em multi-provedor; voz/escuta fica adiada porque não há microfone disponível para testar.
+
+**Direção do produto registrada:** respostas mais naturais e rápidas; modo de resposta técnica para explicações completas; orbe com animações mais fluidas; explicar com clareza que nome no perfil e senha não são reconhecimento biométrico; memória de pessoas com fatos objetivos, fonte e contexto, sem inferir atributos sensíveis de terceiros; pesquisa na internet com fontes; visualização de código e atualizações do Sentinel por linguagem natural com diff, testes, aprovação e rollback; agente em cada PC e dispositivo mestre para gerir agentes pareados.
+
+### O que foi feito nesta sessão
+
+- Criada a branch `alpha-2/multi-provider`, preservando `master`.
+- Adicionado `sentinel_app/ai/cloud.py` com streaming compatível com Chat Completions para OpenAI, OpenRouter, Gemini, DeepSeek, Groq e endpoint personalizado.
+- Chaves são lidas de variáveis de ambiente (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `GROQ_API_KEY` e `SENTINEL_API_KEY`); não são gravadas no `config.json`.
+- Adicionados comandos `provedor <nome>`, `modo tecnico|normal`, diagnóstico `ia` e prefixo `resposta técnica:`.
+- Configuração elevada para schema v6; versão do código marcada `0.2.0-alpha.2`.
+- Adicionados testes unitários do adaptador e workflow do GitHub Actions.
+- README, CHANGELOG e ESTADO atualizados.
+
+### Limitações e validação
+
+- Ollama continua como padrão. Visão/captura de tela e chamadas de ferramentas ainda seguem o caminho local legado.
+- Ainda não implementados: fallback automático, tela gráfica de chaves/provedores, pesquisa web com citações integrada ao modelo, orbe refinado, memória estruturada de contatos e agentes multi-PC.
+- GitHub Actions executou `python -m unittest discover -s tests -v`: **39 testes aprovados** em Python 3.12. O job `unittest` concluiu com sucesso.
+- Nenhuma senha ou token foi registrado no histórico.
+
+### Próximo passo exato
+
+PR #1 aberto para revisão. Próximo passo: validar uma chamada real com a chave do provedor escolhida (sem enviar a chave pelo chat), revisar o diff e só então integrar à `master` com aprovação explícita.
+
+
+## Sessão 2026-12-09 — Alpha 2.0 / painel administrativo
+
+**Local:** ChatGPT + GitHub (branch remota)
+**Branch:** `alpha-2/multi-provider` · **PR:** #1 (aberto; não integrado à master)
+
+### Pedido
+
+**Usuário:** Vamos ver juntos como ficam; faça todas as alterações da Alpha 2.0: multi-provedor, animações mais fluidas, modo administrador com aparência própria, visualização do código-fonte, atualização controlada do Sentinel e gerenciamento de máquina principal/agentes. Voz fica para depois.
+
+### Alterações enviadas à branch
+
+- Painel web de administrador acessível pelo selo ADMIN, com transição radial iniciada no centro da orbe.
+- Tema experimental do modo administrador: verde como cor principal e vermelho em alertas/ações destrutivas.
+- Seletor visual de provedor (Ollama, OpenAI, OpenRouter, Gemini, DeepSeek, Groq e API compatível). As chaves continuam fora do config, em variáveis de ambiente.
+- Leitor de código-fonte em modo somente leitura, limitado a uma lista explícita de arquivos e protegido pelo modo administrador.
+- Ativação do modo dono não altera mais o nome salvo no perfil.
+- A saída do modo administrador pelo painel envia o comando `dono off`.
+
+### Limitações e próximo passo
+
+- Ainda não foi executado no Windows do usuário; conferir a aparência e testar a ponte pywebview.
+- O seletor troca o provedor, mas não cadastra chaves nem implementa fallback.
+- O leitor de fonte não edita arquivos.
+- Atualização automática com prévia/testes/rollback e controle multi-máquina com pareamento seguro ainda precisam ser implementados.
+- Não implementar inferência de atributos sensíveis de terceiros; memória de contatos deve guardar fatos objetivos com origem.
+- Voz permanece adiada por falta de microfone para teste.
+
+---
+
+## Sessão 2026-12-09 — Correção do modo administrador e identidade visual
+
+**Local:** ChatGPT + GitHub  
+**Branch:** `alpha-2/multi-provider` · **PR:** #1 (aberto; não integrado à master)
+
+### Diálogo desta continuação
+
+**Usuário:** pq ja iniciou no mod adm? e eu nao qr q ele fala ah modo adm ficou verde e bla bla bla e qr um verde mais forte, retire o vermelho, lembre de salvar todas as msgs desse caht no git pra quando eu for continuar em outra IA ela saber de onde paramos
+
+**Assistente:** A inicialização em modo administrador não deveria ser automática: o padrão deve ser modo normal, e o modo administrador só deve entrar após uma ativação explícita e autorizada. Também vou ajustar a identidade visual para um verde mais forte, sem vermelho, e registrar essas decisões no histórico do projeto para a próxima IA.
+
+### Diagnóstico confirmado no código
+
+- O motivo de abrir em modo administrador era que `_ativar_dono()` gravava `dono: true` em `config.json` e no perfil, e a inicialização reutilizava esse estado no próximo início.
+- O selo ADMIN e o painel eram ativados diretamente a partir desse valor persistido em `Api.estado()`.
+- A resposta de ativação também era longa e explicava onde encontrar o painel, além de haver avisos visuais com o nome completo do modo.
+
+### Correções enviadas nesta rodada
+
+- Modo administrador passa a ser **temporário, apenas durante a execução atual**.
+- Ao iniciar o Sentinel, qualquer estado administrativo antigo é zerado e salvo como desligado; é necessário digitar novamente a chave para ativar.
+- Ativar/desativar o modo não grava mais `dono: true` no arquivo de configuração ou perfil.
+- Resposta de ativação reduzida para: "Acesso de administrador liberado."
+- Avisos visuais reduzidos para "Acesso liberado." e "Acesso encerrado."; sem comentários sobre cor ou aparência.
+- Tema administrativo ajustado para verde mais intenso e uniforme; removidos os tons vermelhos do tema, mantendo alertas em âmbar quando necessário.
+
+### Estado de continuidade
+
+- Continuar na branch `alpha-2/multi-provider`, não fazer merge na `master` sem revisão e aprovação explícita.
+- Próximo teste local: iniciar Sentinel e confirmar que abre em modo normal; digitar a chave e confirmar que o modo admin é ativado; fechar e abrir novamente e confirmar que voltou ao modo normal.
+- Conferir a intensidade do verde na tela real do Windows e ajustar caso ainda não esteja forte o suficiente.
+- CI do GitHub Actions no commit `0fb3cd98d7b04d8091e47c7f6bdd251cf3359179`: **sucesso** (compilação Python, sintaxe JS e testes automatizados). O teste visual final ainda depende de execução no Windows do usuário.
+- O usuário quer que cada sessão de trabalho seja acrescentada a este `CHAT.md` no GitHub, sem apagar conversas anteriores e sem registrar senhas, tokens ou chaves.
