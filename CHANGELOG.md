@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.3-alpha.1] - 2026-12-09
+
+### Alpha 2.3 — Centro de Comando
+- Painel administrativo ganhou monitoramento local de CPU, RAM, armazenamento, tempo ligado, informações do sistema e bateria quando disponível.
+- Diagnóstico identifica pressão elevada de CPU, RAM, disco e memória virtual com alertas objetivos.
+- Exibe os cinco processos com maior consumo de RAM sem coletar linha de comando, arquivos pessoais ou conteúdo dos processos.
+- Relatórios JSON podem ser salvos localmente em `~/Sentinel/relatorios`; nenhuma métrica é enviada à internet.
+- Novas rotas da ponte pywebview são exclusivas do modo administrador e registram auditoria.
+- Criados testes para coleta, alertas e exportação de relatórios.
+- Preservada a Alpha 2.1 e o fluxo de autodesenvolvimento; versão atualizada para 0.2.3-alpha.1.
+
+### Limites
+- Métricas são fotografias do momento da coleta; não substituem monitoramento contínuo nem diagnóstico de hardware especializado.
+- GPU dedicada não é identificada nesta etapa; não instalar drivers nem executar comandos de sistema automaticamente.
+- Não há acesso remoto, controle de processos ou encerramento automático de aplicativos.
+
+
 ## [0.2.1-alpha.1] - 2026-12-09
 
 ### Alpha 2.1 — autodesenvolvimento controlado
