@@ -170,7 +170,7 @@
     const n = Number(valor) || 0;
     if (n < 1024) return n + " B";
     const unidades = ["KB", "MB", "GB", "TB"];
-    let v = n / 1024, i = -1;
+    let v = n, i = -1;
     while (v >= 1024 && i < unidades.length - 1) { v /= 1024; i++; }
     return v.toFixed(1) + " " + unidades[i];
   }
