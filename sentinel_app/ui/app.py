@@ -1306,6 +1306,26 @@ class App:
         if atalho:
             return atalho
 
+        if not via_ia and c.get("ia", {}).get("ativa", True) and (c.get("ia", {}).get("provedor") or "ollama") != "ollama":
+            from ..ai import cloud
+            status_nuvem = cloud.status(c)
+            if not status_nuvem.get("ok"):
+                return status_nuvem.get("motivo", "Configure a chave de API e reinicie o Sentinel.")
+            modo = c.get("ia", {}).get("modo_resposta", "normal")
+            if n.startswith("resposta tecnica:") or n.startswith("resposta técnica:"):
+                modo = "tecnico"
+                t = t.split(":", 1)[1].strip()
+            self.q.put(("stream", ""))
+            try:
+                resposta = cloud.conversar(c, t, self.perfil["nome"], self._pedaco, historico=self.conversa, lembretes=memoria.buscar(t), modo=modo)
+                if resposta:
+                    self.conversa = (self.conversa + [{"role": "user", "content": t}, {"role": "assistant", "content": resposta}])[-12:]
+                    memoria.registrar(t, resposta)
+            except RuntimeError as e:
+                return str(e)
+            finally:
+                self.q.put(("stream_fim", None))
+            return ""
         if not via_ia and ia.texto_disponivel(c, cerebro):
             # Resposta em tempo real: os pedaços aparecem conforme o modelo escreve.
             self.q.put(("stream", ""))
