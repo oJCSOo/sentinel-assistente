@@ -14,7 +14,7 @@ def coletar():
     agora = datetime.datetime.now().astimezone()
     memoria = psutil.virtual_memory()
     swap = psutil.swap_memory()
-    raiz = os.environ.get("SystemDrive", os.path.abspath(os.sep)).rstrip("\\/")
+    raiz = os.environ.get("SystemDrive") or os.path.abspath(os.sep)
     if len(raiz) == 2 and raiz[1] == ":":
         raiz += "\\"
     disco = psutil.disk_usage(raiz)
