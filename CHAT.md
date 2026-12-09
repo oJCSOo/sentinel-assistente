@@ -382,3 +382,38 @@ Petrolina, DONO e orbe aparecendo, sem pedir senha de novo.
 - Evoluir contexto: previsão de vários dias, lembretes e notícias da cidade.
 - Modelo de visão `qwen2.5vl:3b` (opcional, ainda não instalado).
 
+
+---
+
+## Sessão 2026-12-09 — Alpha 2.0 (ChatGPT + GitHub)
+
+**Repositório:** `oJCSOo/sentinel-assistente` · **Branch:** `alpha-2/multi-provider`
+
+### Pedidos e decisões desta sessão
+
+**Usuário:** conectou o GitHub para que o assistente trabalhe diretamente no repositório.
+
+**Usuário:** iniciou a Alpha 2.0 com foco em multi-provedor; voz/escuta fica adiada porque não há microfone disponível para testar.
+
+**Direção do produto registrada:** respostas mais naturais e rápidas; modo de resposta técnica para explicações completas; orbe com animações mais fluidas; explicar com clareza que nome no perfil e senha não são reconhecimento biométrico; memória de pessoas com fatos objetivos, fonte e contexto, sem inferir atributos sensíveis de terceiros; pesquisa na internet com fontes; visualização de código e atualizações do Sentinel por linguagem natural com diff, testes, aprovação e rollback; agente em cada PC e dispositivo mestre para gerir agentes pareados.
+
+### O que foi feito nesta sessão
+
+- Criada a branch `alpha-2/multi-provider`, preservando `master`.
+- Adicionado `sentinel_app/ai/cloud.py` com streaming compatível com Chat Completions para OpenAI, OpenRouter, Gemini, DeepSeek, Groq e endpoint personalizado.
+- Chaves são lidas de variáveis de ambiente (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `GROQ_API_KEY` e `SENTINEL_API_KEY`); não são gravadas no `config.json`.
+- Adicionados comandos `provedor <nome>`, `modo tecnico|normal`, diagnóstico `ia` e prefixo `resposta técnica:`.
+- Configuração elevada para schema v6; versão do código marcada `0.2.0-alpha.2`.
+- Adicionados testes unitários do adaptador e workflow do GitHub Actions.
+- README, CHANGELOG e ESTADO atualizados.
+
+### Limitações e validação
+
+- Ollama continua como padrão. Visão/captura de tela e chamadas de ferramentas ainda seguem o caminho local legado.
+- Ainda não implementados: fallback automático, tela gráfica de chaves/provedores, pesquisa web com citações integrada ao modelo, orbe refinado, memória estruturada de contatos e agentes multi-PC.
+- Os testes ainda não foram executados/confirmados nesta sessão; o workflow foi criado, mas não apareceu execução associada ao commit inicial do workflow.
+- Nenhuma senha ou token foi registrado no histórico.
+
+### Próximo passo exato
+
+Verificar sintaxe e executar `python -m unittest discover -s tests -v` em ambiente Windows/Python compatível; corrigir falhas; depois revisar o diff e abrir PR para `master`. Não integrar à `master` sem revisão.
