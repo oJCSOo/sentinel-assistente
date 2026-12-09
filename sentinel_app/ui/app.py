@@ -19,6 +19,7 @@ from ..game import catalog as jogos
 from ..core import audit
 from ..core import identidade
 from ..core import memoria
+from ..core import contexto
 from . import visual
 from ..core import (APP, VERSAO, norm, log, saudacao, nivel, fmt_tempo, hoje, NIVEIS,
                     PERMISSOES_DESC, PASTA, ARQ_CONFIG, PASTA_CACHE, ARQ_LOG, PORTA_INSTANCIA)
@@ -1236,6 +1237,23 @@ class App:
             return "Regras recarregadas."
         if n in ("hora", "horas", "que horas sao"):
             return datetime.datetime.now().strftime("São %H:%M.")
+        if cn in ("clima", "tempo", "previsao", "temperatura"):
+            return contexto.falar_clima(c.get("cidade") or "", forcar="agora" in n or "forcar" in n)
+        if cn in ("agenda", "compromissos"):
+            return contexto.listar()
+        if cn == "agendar" and arg:
+            return contexto.adicionar(arg)
+        if cn in ("desmarcar", "remover") and arg:
+            return contexto.remover(arg)
+        if cn == "cidade" and arg:
+            c["cidade"] = arg.strip()
+            nucleo.salvar_config(c)
+            return f"Cidade do clima: {arg.strip()}."
+        if n in ("meu dia", "meu dia hoje", "resumo do dia", "como esta meu dia",
+                 "como ta meu dia", "o que tenho hoje", "o que tem hoje",
+                 "o que tem no meu dia", "devo me preocupar com algo",
+                 "tenho algo pra me preocupar"):
+            return contexto.resumo_dia(c)
         if n in ("data", "que dia e hoje"):
             return datetime.datetime.now().strftime("Hoje é %d/%m/%Y.")
         if n in ("processos", "ram", "memoria"):

@@ -5,3 +5,4 @@ ddgs
 pystray
 Pillow
 mss
+pywebview>=6.2

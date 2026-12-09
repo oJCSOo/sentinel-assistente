@@ -2,6 +2,38 @@
 
 Todas as mudanças relevantes do Sentinel. Formato baseado em Keep a Changelog.
 
+## [0.2.0-alpha.1] - 2026-12-09
+
+### Interface web (pywebview)
+- A interface padrão agora é **web** (pywebview + WebView2), com HTML/CSS/JS
+  local e sem CDN. O Tkinter continua como reserva: `py -3 sentinel.py --tk`.
+- Tela inicial limpa: orbe **3D em canvas** (esfera wireframe, polos fechados,
+  anéis orbitais, poeira e brilho) e a frase do seu dia.
+- O chat fica **escondido** até você digitar ou clicar; ao enviar, ele expande em
+  tela cheia e a resposta aparece em streaming. `Esc` volta ao orbe.
+- Splash de identidade em JS: senha uma vez, sem “OK”; PC já liberado entra
+  direto. Nome e chave de dono aparecem no topo.
+- Janela sem borda, ocupando a área útil da tela, com minimizar/fechar próprios.
+- No executável, a ponte JS↔Python não tenta mais inspecionar o motor nem a
+  janela (isso travava a inicialização no Windows). A pasta `security/` fica ao
+  lado do `.exe`; os hashes vêm do pacote e o token `.verificado` nunca é
+  empacotado.
+
+### Contexto local
+- Novo `sentinel_app/core/contexto.py`: clima por `wttr.in` (cache de 10 min,
+  cidade automática ou definida), agenda em `%USERPROFILE%\Sentinel\agenda.json`
+  e resumo do dia com alertas de disco/RAM.
+- Comandos: `clima`, `agenda`, `agendar 15:30 dentista`, `agendar 10/12 09:00 reunião`,
+  `desmarcar <número|texto>`, `cidade <nome>` e `meu dia` / `resumo do dia`.
+- Leitura de datas à mão para funcionar também no Python 3.15 (o `strptime`
+  passou a recusar `%d` sem ano).
+- Config `schema_version: 5` com a chave `cidade` (vazia = descobre sozinho).
+
+### Qualidade
+- 34 testes passando (contexto, agenda, resumo sem internet e migração v5).
+- Teste real da UI web: orbe idle, “meu dia” em tela cheia, “hora” instantâneo,
+  volta ao orbe e login com identidade temporária (senha errada e certa).
+
 ## [0.1.7-alpha.1] - 2026-12-08
 
 ### Memória que fica

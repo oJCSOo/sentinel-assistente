@@ -12,8 +12,9 @@ from .permissions import NIVEIS, PERMISSOES_PADRAO, PERMISSOES_DESC
 _trava = threading.RLock()
 
 CONFIG_PADRAO = {
-    "schema_version": 4,
+    "schema_version": 5,
     "dono": False,
+    "cidade": "",              # vazio = descobre pela internet (wttr.in)
     "intervalo_checagem": 60,
     "limite_ram": 85,
     "limite_cpu": 90,
@@ -123,7 +124,9 @@ def migrar_config(antigo):
     if int(antigo.get("schema_version") or 1) < 4:
         if cfg["ia"].get("modelo_texto") in (None, "", "qwen2.5:1.5b"):
             cfg["ia"]["modelo_texto"] = "qwen2.5:3b"
-    cfg["schema_version"] = 4
+    # v5: contexto local (cidade para o clima)
+    cfg.setdefault("cidade", "")
+    cfg["schema_version"] = 5
     return cfg
 
 

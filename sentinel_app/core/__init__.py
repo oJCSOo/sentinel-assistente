@@ -7,6 +7,7 @@ from .config import (CONFIG_PADRAO, PERFIL_PADRAO, log, _mesclar, migrar_config,
                      carregar_config, salvar_config, carregar_perfil, salvar_perfil,
                      norm, saudacao, hoje, fmt_tempo)
 from . import audit
+from . import contexto
 
 __all__ = [
     "APP", "VERSAO", "PASTA", "ARQ_CONFIG", "ARQ_PERFIL", "ARQ_LOG", "ARQ_AUDITORIA",
@@ -14,5 +15,5 @@ __all__ = [
     "NIVEIS", "PERMISSOES_PADRAO", "PERMISSOES_DESC", "nivel",
     "CONFIG_PADRAO", "PERFIL_PADRAO", "log", "_mesclar", "migrar_config",
     "carregar_config", "salvar_config", "carregar_perfil", "salvar_perfil",
-    "norm", "saudacao", "hoje", "fmt_tempo", "audit",
+    "norm", "saudacao", "hoje", "fmt_tempo", "audit", "contexto",
 ]

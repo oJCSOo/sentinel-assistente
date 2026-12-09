@@ -314,3 +314,71 @@ ao abrir e busca trechos antigos ligados à pergunta atual. "esquecer tudo" apag
 - Modelo de visão `qwen2.5vl:3b` (opcional, ainda não instalado).
 - Refinar brilho/ícones do visual neon e trocar a senha curta por frase longa.
 
+---
+
+## Sessão 2026-12-09 — PC do Jonatha (COORD)
+
+**Local:** `C:\Sentinel2` (Windows, Python 3.15)
+**Branch:** `master` · **Versão:** `0.2.0-alpha.1`
+
+### Diálogo
+
+**Usuário:** quero a interface nova de verdade, com o orbe 3D e o chat escondido
+que abre em tela cheia quando eu digito. Depois começamos a Alpha 2.0 com
+contexto local (clima, agenda e como está o meu dia).
+
+**Sentinel:** troquei a interface padrão para **pywebview + HTML/CSS/JS** (sem
+CDN). O Tkinter continua como reserva (`--tk`). A tela inicial mostra só o orbe
+3D desenhado em canvas (esfera wireframe com polos fechados, anéis, poeira e
+brilho); o chat fica invisível até você digitar ou clicar e, ao enviar, expande
+em tela cheia com a resposta em streaming. `Esc` volta ao orbe. A janela é sem
+borda, ocupa a área útil e tem minimizar/fechar próprios.
+
+**Usuário:** meu nome é Jonatha, não Jhon.
+
+**Sentinel:** ajustei o perfil para **Jonatha**. A saudação da tela agora é
+"Fale comigo, Jonatha." (testado na UI real).
+
+**Usuário:** e o contexto local? Quero saber o clima, o que tenho na agenda e o
+que devo me preocupar no dia.
+
+**Sentinel:** criei o contexto local: clima via wttr.in com cache de 10 min
+(cidade automática ou `cidade <nome>`), agenda em
+`%USERPROFILE%\Sentinel\agenda.json` e o comando **meu dia**, que junta data,
+clima, compromissos e alertas de disco/RAM. Comandos novos: `clima`, `agenda`,
+`agendar 15:30 dentista`, `desmarcar 2`, `cidade Petrolina`, `meu dia`.
+
+**Usuário:** testa antes de dizer que funciona.
+
+**Sentinel:** 34 testes OK. Testei a UI de verdade: orbe no idle, "meu dia" em
+tela cheia, "hora" instantâneo e volta ao orbe. Também testei o splash/login com
+uma identidade temporária: senha errada mostra "Senha incorreta." e a senha certa
+libera e entra no orbe. O visual ficou azul-marinho quase preto com ciano.
+
+No executável, a inicialização ficava parada: o pywebview tentava inspecionar o
+motor e a janela para montar a ponte JS. Deixei esses objetos privados e a ponte
+passou a responder. A identidade agora fica em `security/` ao lado do `.exe`
+(o token não é empacotado). Testei a janela real: nome Jonatha, clima de
+Petrolina, DONO e orbe aparecendo, sem pedir senha de novo.
+
+### O que mudou
+
+- `sentinel_app/ui/webapp.py`: `Motor` (núcleo sem Tk), `Api` (ponte JS) e janela
+  pywebview.
+- `sentinel_app/ui/web/`: `index.html`, `app.css`, `app.js` (estados, chat,
+  polling, splash, chips) e `orb.js` (orbe 3D em canvas).
+- `sentinel_app/core/contexto.py`: clima, agenda, resumo do dia e linha do idle.
+- `sentinel_app/core/config.py`: `schema_version: 5` e `cidade`.
+- `sentinel_app/ui/app.py`: comandos de clima/agenda/meu dia no `responder`.
+- `sentinel_app/bootstrap.py` + `sentinel.py`: web por padrão, `--tk` como reserva.
+- `sentinel_app/core/identidade.py`: no `.exe`, a pasta `security/` fica ao lado
+  do executável (o token não expira e não vai dentro do build).
+- `tests/test_core.py`: 3 testes de contexto e migração v5.
+
+### Pendências registradas
+
+- Alpha 2.0: multi-provedor de IA e demais recursos locais; voz fica para depois
+  (sem microfone para testar).
+- Evoluir contexto: previsão de vários dias, lembretes e notícias da cidade.
+- Modelo de visão `qwen2.5vl:3b` (opcional, ainda não instalado).
+

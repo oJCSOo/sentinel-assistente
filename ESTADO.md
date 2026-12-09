@@ -1,9 +1,9 @@
 # ESTADO ATUAL — SENTINEL
 
-**Atualizado:** 2026-12-08 (modo dono com acesso total)
-**Versão:** `0.1.7-alpha.1`
+**Atualizado:** 2026-12-09 (interface web + contexto local + Alpha 2.0 iniciada)
+**Versão:** `0.2.0-alpha.1`
 **Branch:** `master`
-**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`, `v0.1.6-alpha.1`, `v0.1.7-alpha.1`
+**Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`, `v0.1.6-alpha.1`, `v0.1.7-alpha.1`, `v0.2.0-alpha.1`
 **GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
 
 ## O que está pronto
@@ -21,8 +21,16 @@
   como dono, libera tudo sem perguntar e ignora bloqueios. Guardada só como hash
   em `security/dono.json`; `dono off` volta às regras. Chave mascarada no chat e
   na auditoria.
-- **UI nova** (`sentinel_app/ui/visual.py`): dashboard translúcido, maximizado,
-  orbe animado, cards de vidro desenhados com PIL, DPI awareness.
+- **UI nova web** (`sentinel_app/ui/webapp.py` + `web/`): janela sem borda em
+  pywebview/WebView2, orbe 3D em canvas, chat escondido que expande em tela cheia,
+  streaming, splash de identidade e nome no topo. Tkinter só como reserva
+  (`py -3 sentinel.py --tk`).
+- **Executável**: `C:\SentinelApp\Sentinel.exe` com a interface web; a pasta
+  `security/` fica ao lado do exe (token permanente, hashes copiados do pacote).
+- **Contexto local** (`sentinel_app/core/contexto.py`): clima (wttr.in, cache de
+  10 min e cidade automática), agenda em `agenda.json` e "meu dia" com alertas de
+  disco/RAM. Comandos `clima`, `agenda`, `agendar`, `desmarcar`, `cidade`,
+  `meu dia`.
 - **Splash de identidade**: orbe em fundo preto, senha no próprio splash, animação
   de desbloqueio (anel verde cresce) e só então o dashboard. PC já liberado entra
   direto, sem splash.
@@ -36,8 +44,8 @@
 - Pacote modular `sentinel_app/` (core, platform, tools, ai, game, ui).
 - Frase "Tudo roda no seu PC" removida da interface, onboarding e docs.
 - Auditoria em `%USERPROFILE%\Sentinel\auditoria.jsonl` + comando `auditoria`.
-- Config migrado (`schema_version: 4`), versão unificada.
-- **31 testes automatizados** passando (25 do núcleo + 6 de identidade).
+- Config migrado (`schema_version: 5`, com `cidade`), versão unificada.
+- **34 testes automatizados** passando (25 do núcleo + 3 de contexto + 6 de identidade).
 - IA local: `qwen2.5:3b` de texto (padrão) e `qwen2.5:1.5b` para respostas mais rápidas.
 - Registros: [`CHAT.md`](CHAT.md), [`docs/sessao-2026-12-07.md`](docs/sessao-2026-12-07.md).
 - Entrega portátil em `C:\Users\COORD\Documents\Sentinel_para_levar`
@@ -76,12 +84,13 @@ Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria e
 
 ## Pendente imediato
 
-- **Alpha 0.2** (próximo pedido do usuário): multi-provedor de IA e entrada por
-  voz ("escuta").
-- **Contexto local** (nova etapa, não "versão futura"): localização, temperatura
-  / previsão do tempo e "o que está acontecendo hoje" na cidade (notícias/eventos).
+- **Alpha 2.0 em andamento**: multi-provedor de IA (Ollama + nuvem opcional) e
+  demais recursos locais. Voz/"escuta" fica para depois (não há microfone para
+  testar neste PC).
+- Contexto local evoluir: previsão de vários dias, lembretes do dia e notícias
+  da cidade (sem inventar integrações).
 - Modelo de visão (`qwen2.5vl:3b`) ainda não instalado — só o de texto.
-- Refinar o visual neon: brilho externo dos cards, ícones vetoriais e logo maior.
+- Refinar o visual: brilho dos cards, ícones vetoriais e logo maior.
 - Trocar a senha de identidade por uma frase longa (a atual é curta).
 
 ## Fluxo de continuidade
@@ -118,11 +127,12 @@ Pela regra do Jonatha: **nada** é instalado, clonado ou aberto antes da senha.
 
 ```bat
 cd C:\Sentinel2
-python sentinel.py
+py -3 sentinel.py          :: interface web (padrão)
+py -3 sentinel.py --tk     :: interface Tkinter (reserva)
 ```
 
-Dependências: `pip install -r requirements.txt`.
-Testes: `python -m unittest discover -s tests -v`.
+Dependências: `py -3 -m pip install -r requirements.txt` (inclui `pywebview`).
+Testes: `py -3 -m unittest discover -s tests -v`.
 
 ## Como continuar em outro PC
 
@@ -136,6 +146,8 @@ Ao abrir o OpenCode na pasta clonada, ler `ESTADO.md` e `CHAT.md` primeiro.
 
 ## Histórico recente
 
+- `0.2.0-alpha.1` — interface web (pywebview + orbe 3D + chat em tela cheia),
+  contexto local (clima, agenda, "meu dia") e config v5.
 - `0.1.7-alpha.1` — modo dono: chave de administrador libera tudo sem perguntar,
   identifica o Jonatha e ignora bloqueios; auditoria e chat mascarados.
 - `0.1.6-alpha.1` — memória da conversa, prompt de conversa real, `qwen2.5:3b`

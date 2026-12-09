@@ -10,12 +10,40 @@ import hashlib
 import hmac
 import json
 import os
+import sys
 from pathlib import Path
 
+
+def _pasta_seguranca():
+    """Pasta persistente: no código-fonte, a do repositório; no .exe, ao lado dele."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent / "security"
+    return Path(__file__).resolve().parents[2] / "security"
+
+
 RAIZ = Path(__file__).resolve().parents[2]
-ARQ = Path(os.environ.get("SENTINEL_IDENTIDADE", RAIZ / "security" / "identidade.json"))
-TOKEN = Path(os.environ.get("SENTINEL_TOKEN", RAIZ / "security" / ".verificado"))
-ARQ_DONO = Path(os.environ.get("SENTINEL_DONO", RAIZ / "security" / "dono.json"))
+_PASTA = _pasta_seguranca()
+ARQ = Path(os.environ.get("SENTINEL_IDENTIDADE", _PASTA / "identidade.json"))
+TOKEN = Path(os.environ.get("SENTINEL_TOKEN", _PASTA / ".verificado"))
+ARQ_DONO = Path(os.environ.get("SENTINEL_DONO", _PASTA / "dono.json"))
+
+
+def _copiar_hashes_do_pacote():
+    """No executável, leva os hashes empacotados para a pasta persistente."""
+    if not getattr(sys, "frozen", False):
+        return
+    empacotado = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / "security"
+    try:
+        _PASTA.mkdir(parents=True, exist_ok=True)
+        for nome in ("identidade.json", "dono.json"):
+            destino, origem = _PASTA / nome, empacotado / nome
+            if not destino.exists() and origem.exists():
+                destino.write_bytes(origem.read_bytes())
+    except Exception:
+        pass
+
+
+_copiar_hashes_do_pacote()
 
 
 def _ler(caminho):

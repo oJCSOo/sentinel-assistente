@@ -4,19 +4,22 @@ Assistente pessoal local para Windows, na bandeja do sistema, com
 interface própria e ferramentas de sistema, busca na web e integração opcional com
 modelos locais via Ollama.
 
-**Versão:** `0.1.2-alpha.1` · **Interface oficial:** Tkinter (`sentinel_app/ui/app.py`)
+**Versão:** `0.2.0-alpha.1` · **Interface oficial:** web (pywebview) em
+`sentinel_app/ui/webapp.py`; Tkinter em `sentinel_app/ui/app.py` só como reserva.
 
 ## Como rodar
 
 ```bat
-python sentinel.py
-python sentinel.py --minimizado   :: inicia escondido na bandeja
-python sentinel.py --version
-python sentinel.py --instalar     :: inicia com o Windows
-python sentinel.py --atalho       :: cria atalhos
+py -3 sentinel.py                 :: interface web (padrão)
+py -3 sentinel.py --tk            :: interface Tkinter (reserva)
+py -3 sentinel.py --minimizado    :: inicia escondido na bandeja
+py -3 sentinel.py --version
+py -3 sentinel.py --instalar      :: inicia com o Windows
+py -3 sentinel.py --atalho        :: cria atalhos
 ```
 
-Requisitos: Python 3.10+ e `pip install -r requirements.txt`.
+Requisitos: Python 3.10+ e `py -3 -m pip install -r requirements.txt`
+(inclui `pywebview`/WebView2).
 
 ## Estrutura
 
@@ -25,14 +28,16 @@ sentinel.py              ponto de entrada (compatível)
 run.py                   atalho de execução
 sentinel_app/
   bootstrap.py           argumentos, instância única, inicialização
-  core/                  caminhos, config, permissões, auditoria, log
+  core/                  caminhos, config, permissões, auditoria, log, contexto local
   platform/windows.py    diagnóstico, processos, autostart, atalhos, ícone
   tools/web.py           busca web, imagens, notícias, leitura de páginas
   tools/registry.py      catálogo de ferramentas e permissões
   ai/ollama.py           integração com Ollama + captura de tela
   ai/provider.py         decisão de disponibilidade de IA
   game/catalog.py        apps conhecidos, dicas e API local do LoL
-  ui/app.py              interface Tkinter, bandeja e laço de comandos
+  ui/webapp.py           interface web (pywebview): Motor + Api + janela
+  ui/web/                HTML/CSS/JS da interface e orbe 3D em canvas
+  ui/app.py              interface Tkinter de reserva, bandeja e comandos
 archive/ui_web_v3/       interface web antiga (arquivada, não usada)
 tests/                   testes automatizados
 ```
@@ -44,6 +49,8 @@ Ficam em `%USERPROFILE%\Sentinel` (fora do repositório):
 - `config.json` — regras, permissões, bloqueios
 - `perfil.json` — nome, uso de programas, buscas
 - `auditoria.jsonl` — registro das ações executadas
+- `agenda.json` — compromissos do contexto local
+- `clima.json` — cache do clima (10 min)
 - `relatorios/` — diagnósticos
 - `cache/` — miniaturas
 - `sentinel.log` — erros
@@ -88,7 +95,7 @@ git push
 
 O agente lê `AGENTS.md` e `ESTADO.md` ao abrir a pasta do projeto.
 
-Alternativa offline: `Sentinel_0.1.3-alpha.1_completo.zip` e
+Alternativa offline: `Sentinel_0.2.0-alpha.1_completo.zip` e
 `Sentinel_historico.bundle` em `C:\Users\COORD\Documents\Sentinel_para_levar`.
 
 ## Comandos principais
@@ -96,6 +103,9 @@ Alternativa offline: `Sentinel_0.1.3-alpha.1_completo.zip` e
 `ajuda`, `diagnostico`, `processos`, `erros`, `inicio`, `apps`, `pesquisar <termo>`,
 `imagens <termo>`, `noticias`, `ler <n>`, `resumir <n>`, `abrir <site/programa>`,
 `fechar <pid/nome>`, `executar <comando>`, `permissao`, `auditoria`, `sobre`, `ia`.
+
+Contexto local: `clima`, `agenda`, `agendar 15:30 dentista`,
+`desmarcar <número|texto>`, `cidade <nome>`, `meu dia`.
 
 ## Permissões
 
@@ -117,7 +127,7 @@ vez de dar erro.
 ## Testes
 
 ```bat
-python -m unittest discover -s tests -v
+py -3 -m unittest discover -s tests -v
 ```
 
 ## Build do executável
@@ -128,9 +138,14 @@ build_exe.bat
 
 Gera `dist\Sentinel\Sentinel.exe`.
 
+No executável, a pasta `security\` fica **ao lado do `Sentinel.exe`** (hashes da
+senha/chave e o token permanente). Ela é criada no primeiro uso a partir dos
+hashes empacotados; o token nunca vai dentro do build. Não apague essa pasta.
+
 ## Estado do roadmap
 
-- **Alpha 0.1** — fundação consolidada (este estado): pacote modular, auditoria,
+- **Alpha 0.1** — fundação consolidada: pacote modular, auditoria,
   registro de ferramentas, testes, correções críticas.
-- Próximo: **Alpha 0.2** — abstração multi-provedor de IA (Ollama + nuvem opcional)
-  e memória/contexto próprio.
+- **Alpha 2.0 (em andamento)** — interface web com orbe 3D, contexto local
+  (clima/agenda/“meu dia”) e, em seguida, abstração multi-provedor de IA
+  (Ollama + nuvem opcional).

@@ -28,11 +28,23 @@ def main():
     sock = sistema.instancia_unica()
     if sock is None:
         return
+    if "--tk" in a:
+        try:
+            App(cfg, perfil, "--minimizado" in a, sock).rodar()
+        except Exception as e:
+            log(f"falha fatal: {e!r}")
+            raise
+        return
     try:
-        App(cfg, perfil, "--minimizado" in a, sock).rodar()
+        from .ui import webapp
+        webapp.iniciar(cfg, perfil)
     except Exception as e:
-        log(f"falha fatal: {e!r}")
-        raise
+        log(f"interface web indisponível ({e!r}); usando Tkinter")
+        try:
+            App(cfg, perfil, "--minimizado" in a, sock).rodar()
+        except Exception as e2:
+            log(f"falha fatal: {e2!r}")
+            raise
 
 
 if __name__ == "__main__":

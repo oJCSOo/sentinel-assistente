@@ -3,7 +3,8 @@
 SENTINEL — assistente pessoal local para Windows.
 
 Uso:
-    python sentinel.py              abre a interface
+    python sentinel.py              abre a interface (web)
+    python sentinel.py --tk         abre a interface antiga (Tkinter)
     python sentinel.py --minimizado inicia escondido na bandeja
     python sentinel.py --version    mostra a versão
 """

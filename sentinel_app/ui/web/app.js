@@ -1,0 +1,407 @@
+/* Interface do Sentinel: orbe 3D, chat escondido e expansão em tela cheia. */
+(function () {
+  "use strict";
+
+  const $ = (s) => document.querySelector(s);
+  const body = document.body;
+
+  let orb = null;
+  let orbSplash = null;
+  let estado = "orbe";          // orbe | composer | conversa
+  let pensando = false;
+  let bolhaStream = null;
+  let timerVoltar = null;
+  let timerCtx = null;
+  let dados = { nome: "", dono: false, versao: "", modelo: "" };
+  let pronto = false;
+  let tentando = false;
+
+  // ------------------------------------------------------------- utilidades
+  // a ponte do pywebview pode demorar (ou engasgar) na primeira chamada
+  function comPrazo(promessa, ms) {
+    return Promise.race([
+      promessa,
+      new Promise((_, rejeitar) => setTimeout(() => rejeitar(new Error("tempo")), ms)),
+    ]);
+  }
+  function agora() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function rolar(force) {
+    const th = $("#thread");
+    const perto = th.scrollHeight - th.scrollTop - th.clientHeight < 160;
+    if (force || perto) th.scrollTop = th.scrollHeight;
+  }
+
+  function cancelarVolta() {
+    if (timerVoltar) { clearTimeout(timerVoltar); timerVoltar = null; }
+  }
+
+  function agendarVolta(ms) {
+    cancelarVolta();
+    timerVoltar = setTimeout(() => {
+      if (pensando) return;
+      if ($("#txt").value.trim()) return;
+      voltarOrbe();
+    }, ms || 20000);
+  }
+
+  function toast(txt) {
+    const t = $("#toast");
+    t.textContent = txt;
+    t.classList.add("on");
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove("on"), 2600);
+  }
+
+  // ---------------------------------------------------------------- estados
+  function mostrarOrbe() {
+    body.dataset.view = "orbe";
+    estado = "orbe";
+    if (orb) orb.modo = pensando ? "pensando" : "idle";
+    $("#txt").blur();
+  }
+
+  function abrirComposer() {
+    if (!pronto) return;
+    cancelarVolta();
+    body.dataset.view = "composer";
+    estado = "composer";
+    const t = $("#txt");
+    t.focus();
+  }
+
+  function mostrarConversa() {
+    cancelarVolta();
+    body.dataset.view = "conversa";
+    estado = "conversa";
+    rolar(true);
+  }
+
+  function voltarOrbe() {
+    if (pensando) return;
+    $("#txt").value = "";
+    mostrarOrbe();
+    if (orb) orb.modo = "idle";
+  }
+
+  // ------------------------------------------------------------------ bolhas
+  function bolha(texto, quem, tag) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg " + (quem === "user" ? "user" : "sentinel");
+    if (tag === "erro") wrap.classList.add("erro");
+    const rotulo = document.createElement("div");
+    rotulo.className = "quem";
+    rotulo.textContent = quem === "user" ? "VOCÊ" : "SENTINEL";
+    const corpo = document.createElement("div");
+    corpo.className = "corpo";
+    corpo.textContent = texto;
+    wrap.appendChild(rotulo);
+    wrap.appendChild(corpo);
+    $("#thread").appendChild(wrap);
+    rolar(true);
+    return wrap;
+  }
+
+  function confirmacao(wrap) {
+    if (!/confirma\?\s*\(sim\s*\/\s*não\)/i.test(wrap.textContent)) return;
+    const bar = document.createElement("div");
+    bar.className = "simnao";
+    for (const [txt, valor] of [["Sim", "sim"], ["Não", "não"]]) {
+      const b = document.createElement("button");
+      b.textContent = txt;
+      b.onclick = () => {
+        bar.remove();
+        $("#txt").value = valor;
+        enviar();
+      };
+      bar.appendChild(b);
+    }
+    wrap.appendChild(bar);
+    rolar(true);
+  }
+
+  function cartoes(ev) {
+    const itens = ev.itens || [];
+    if (!itens.length) return;
+    const grade = !!ev.grade;
+    const wrap = document.createElement("div");
+    wrap.className = "cards" + (grade ? " grade" : "");
+    for (const it of itens) {
+      const b = document.createElement("button");
+      b.className = "card";
+      if (it.img) {
+        const im = document.createElement("img");
+        im.loading = "lazy";
+        im.src = it.img;
+        im.onerror = () => im.remove();
+        b.appendChild(im);
+      }
+      const tt = document.createElement("div");
+      tt.className = "tit";
+      tt.textContent = it.titulo || it.url || "resultado";
+      const ss = document.createElement("div");
+      ss.className = "site";
+      ss.textContent = it.site || (it.resumo || "").slice(0, 90);
+      b.appendChild(tt);
+      b.appendChild(ss);
+      b.onclick = () => {
+        if (it.url && it.url.startsWith("http")) pywebview.api.abrir(it.url);
+      };
+      wrap.appendChild(b);
+    }
+    $("#thread").appendChild(wrap);
+    rolar(true);
+  }
+
+  // --------------------------------------------------------------- interação
+  function enviar() {
+    const t = $("#txt");
+    const texto = t.value.trim();
+    if (!texto) return;
+    if (pensando) { toast("Calma — ainda estou respondendo."); return; }
+    t.value = "";
+    cancelarVolta();
+    bolha(texto, "user");
+    mostrarConversa();
+    pensando = true;
+    if (orb) orb.modo = "pensando";
+    $("#status").textContent = "PENSANDO";
+    bolhaStream = bolha("", "sentinel");
+    bolhaStream.classList.add("stream");
+    pywebview.api.enviar(texto);
+  }
+
+  function finalizarStream() {
+    if (bolhaStream) {
+      bolhaStream.classList.remove("stream");
+      const corpo = bolhaStream.querySelector(".corpo");
+      if (corpo && !corpo.textContent.trim()) bolhaStream.remove();
+      bolhaStream = null;
+    }
+    pensando = false;
+    if (orb) orb.modo = "idle";
+    $("#status").textContent = "PRONTO";
+    agendarVolta(20000);
+  }
+
+  // ----------------------------------------------------------------- eventos
+  function tratar(ev) {
+    if (!ev || !ev.tipo) return;
+    switch (ev.tipo) {
+      case "mensagem": {
+        const w = bolha(ev.texto || "", "sentinel", ev.tag);
+        if (ev.tag !== "erro") confirmacao(w);
+        break;
+      }
+      case "pedaco": {
+        if (!bolhaStream) {
+          bolhaStream = bolha("", "sentinel");
+          bolhaStream.classList.add("stream");
+        }
+        bolhaStream.querySelector(".corpo").textContent += ev.texto || "";
+        rolar(false);
+        break;
+      }
+      case "fim":
+        finalizarStream();
+        break;
+      case "cartoes":
+        cartoes(ev);
+        break;
+      case "limpar":
+        $("#thread").innerHTML = "";
+        bolhaStream = null;
+        pensando = false;
+        voltarOrbe();
+        break;
+      case "abrir":
+        toast("Abrindo no navegador…");
+        break;
+      case "sair":
+        break;
+    }
+  }
+
+  async function poll() {
+    try {
+      const evs = await comPrazo(pywebview.api.eventos(), 4000);
+      if (Array.isArray(evs)) evs.forEach(tratar);
+    } catch (e) { /* ponte ainda não pronta */ }
+    setTimeout(poll, 90);
+  }
+
+  // ------------------------------------------------------------------ início
+  async function puxarContexto(tentativa) {
+    tentativa = tentativa || 0;
+    try {
+      const r = await comPrazo(pywebview.api.contexto(), 12000);
+      const ctx = $("#ctx");
+      if (r && r.linha) {
+        ctx.textContent = r.linha;
+        ctx.classList.add("on");
+        return;
+      }
+    } catch (e) { /* ponte ou internet ainda não pronta */ }
+    if (tentativa < 8) setTimeout(() => puxarContexto(tentativa + 1), 900);
+  }
+
+  async function iniciarInterface() {
+    if (pronto || tentando) return;
+    tentando = true;
+    try {
+      if (!window.pywebview || !pywebview.api) throw new Error("ponte");
+      dados = await comPrazo(pywebview.api.estado(), 4000);
+      if (!dados || !dados.app) throw new Error("ponte");
+    } catch (e) {
+      tentando = false;
+      // a ponte pode demorar alguns instantes: tenta de novo sem desistir
+      setTimeout(iniciarInterface, 350);
+      return;
+    }
+    tentando = false;
+    pronto = true;
+
+    $("#versao").textContent = dados.versao || "";
+    if (dados.dono) $("#donoTag").classList.remove("hidden");
+    if (dados.nome) {
+      $("#sub").textContent = "Fale comigo, " + dados.nome + ".";
+    }
+
+    // identidade
+    let liberado = !!dados.liberado;
+    if (!liberado) {
+      $("#splash").classList.remove("hidden");
+      orbSplash = new Orbe($("#orbSplash"), { raio: 0.26 });
+      $("#senha").focus();
+    } else {
+      começar();
+    }
+
+    puxarContexto();
+    timerCtx = setInterval(puxarContexto, 5 * 60 * 1000);
+    poll();
+  }
+
+  function começar() {
+    $("#splash").classList.add("hidden");
+    if (orbSplash) { orbSplash.rodando = false; orbSplash = null; }
+    if (!orb) orb = new Orbe($("#orb"), { raio: 0.25 });
+    body.dataset.view = "orbe";
+    if (!dados.nome) {
+      $("#nomeBox").classList.remove("hidden");
+      $("#nomeInput").focus();
+    }
+  }
+
+  async function entrar() {
+    const senha = $("#senha").value;
+    if (!senha) return;
+    $("#senhaMsg").textContent = "Conferindo…";
+    const r = await comPrazo(pywebview.api.entrar(senha), 8000);
+    if (r && r.ok) {
+      $("#senhaMsg").textContent = "";
+      dados.liberado = true;
+      começar();
+      puxarContexto();
+    } else {
+      $("#senhaMsg").textContent = "Senha incorreta.";
+      $("#senha").value = "";
+      $("#senha").focus();
+    }
+  }
+
+  async function salvarNome() {
+    const nome = $("#nomeInput").value.trim();
+    if (!nome) return;
+    await pywebview.api.definir_nome(nome);
+    dados.nome = nome;
+    $("#sub").textContent = "Fale comigo, " + nome + ".";
+    $("#nomeBox").classList.add("hidden");
+    toast("Prazer, " + nome + ".");
+  }
+
+  // --------------------------------------------------------------- atalhos
+  document.addEventListener("keydown", (e) => {
+    if (!pronto) return;
+    if (e.key === "Escape") {
+      if (estado === "conversa") { voltarOrbe(); }
+      else if (estado === "composer") { $("#txt").value = ""; voltarOrbe(); }
+      return;
+    }
+    if (e.key === "Enter" && e.target === $("#txt")) {
+      e.preventDefault();
+      enviar();
+      return;
+    }
+    if (e.target === $("#txt") || e.target.tagName === "INPUT") return;
+    if (estado === "orbe" && !e.ctrlKey && !e.altKey && !e.metaKey && e.key.length === 1) {
+      abrirComposer();
+      $("#txt").value = e.key;
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("button, input, a, .card")) return;
+    if (estado === "orbe") abrirComposer();
+  });
+
+  window.addEventListener("pywebviewready", iniciarInterface);
+  setTimeout(iniciarInterface, 800);
+  setInterval(() => { if (!pronto) iniciarInterface(); }, 1200);
+  setTimeout(() => {
+    if (!pronto) {
+      $("#sub").textContent = "Não consegui falar com o núcleo. Feche e abra o Sentinel de novo.";
+    }
+  }, 6000);
+
+  // quando a janela volta a aparecer, desenha já (o navegador pausa o rAF oculto)
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && orb) orb._desenhar(performance.now() / 1000);
+  });
+
+  // ponte para testes e, no futuro, para a voz
+  window.SentinelUI = {
+    falar(texto) {
+      $("#txt").value = texto || "";
+      abrirComposer();
+      enviar();
+    },
+    orbe: voltarOrbe,
+    composer: abrirComposer,
+    redesenhar() { if (orb) orb._desenhar(performance.now() / 1000); },
+  };
+
+  // ---------------------------------------------------------------- ligações
+  window.addEventListener("DOMContentLoaded", () => {
+    $("#clock").textContent = agora();    setInterval(() => { $("#clock").textContent = agora(); }, 15000);
+
+    $("#send").onclick = enviar;
+    $("#btnMin").onclick = () => pywebview.api.minimizar();
+    $("#btnClose").onclick = () => pywebview.api.sair();
+    $("#irOrbe").onclick = voltarOrbe;
+    $("#entrarBtn").onclick = entrar;
+    $("#senha").addEventListener("keydown", (e) => { if (e.key === "Enter") entrar(); });
+    $("#nomeBtn").onclick = salvarNome;
+    $("#nomeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") salvarNome(); });
+
+    document.querySelectorAll(".chip").forEach((b) => {
+      b.onclick = () => {
+        if (pensando) return;
+        $("#txt").value = b.dataset.cmd;
+        enviar();
+      };
+    });
+
+    $("#txt").addEventListener("input", () => {
+      cancelarVolta();
+      if (estado !== "conversa") {
+        body.dataset.view = "composer";
+        estado = "composer";
+      }
+    });
+  });
+})();

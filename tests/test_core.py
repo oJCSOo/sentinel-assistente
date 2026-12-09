@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """Testes da fundação da Alpha 0.1."""
+import datetime
 import os
 import tempfile
 import unittest
+from unittest import mock
 
-from sentinel_app.core import audit, config, identidade, memoria, permissions
+from sentinel_app.core import audit, config, contexto, identidade, memoria, permissions
 from sentinel_app.ai import ollama, provider
 
 
@@ -39,7 +41,8 @@ class TestMigracao(unittest.TestCase):
         self.assertEqual(cfg["bloqueios"], ["spam"])
         for chave in ("pode_navegar", "sites_bloqueados", "programas_permitidos"):
             self.assertNotIn(chave, cfg)
-        self.assertEqual(cfg["schema_version"], 4)
+        self.assertEqual(cfg["schema_version"], 5)
+        self.assertEqual(cfg["cidade"], "")
 
     def test_preserva_config_valida(self):
         cfg = config.migrar_config({"limite_ram": 70})
@@ -156,6 +159,44 @@ class TestMemoriaPersistente(unittest.TestCase):
         self.assertTrue(memoria.limpar())
         self.assertEqual(memoria.recentes(5), [])
         self.assertFalse(memoria.limpar())
+
+
+class TestContextoLocal(unittest.TestCase):
+    def setUp(self):
+        self.pasta = tempfile.mkdtemp()
+        self.antigos = (contexto.ARQ_AGENDA, contexto.ARQ_CLIMA)
+        contexto.ARQ_AGENDA = os.path.join(self.pasta, "agenda.json")
+        contexto.ARQ_CLIMA = os.path.join(self.pasta, "clima.json")
+
+    def tearDown(self):
+        contexto.ARQ_AGENDA, contexto.ARQ_CLIMA = self.antigos
+
+    def test_agendar_listar_e_remover(self):
+        amanha = (datetime.date.today() + datetime.timedelta(days=1)).strftime("%d/%m")
+        self.assertIn("Agendado", contexto.adicionar(f"{amanha} 15:30 dentista"))
+        lista = contexto.listar()
+        self.assertIn("dentista", lista)
+        self.assertIn("15:30", lista)
+        self.assertIn("Removido", contexto.remover("dentista"))
+        self.assertIn("vazia", contexto.listar())
+
+    def test_resumo_junta_clima_agenda_e_alertas(self):
+        hoje = datetime.date.today().strftime("%d/%m")
+        contexto.adicionar(f"{hoje} 09:00 reunião")
+        clima_ok = {"ok": True, "cidade": "Petrolina", "temp": 31, "desc": "Ensolarado",
+                    "max": 39, "min": 25, "chuva": 5}
+        with mock.patch.object(contexto, "clima", return_value=clima_ok), \
+                mock.patch.object(contexto, "_alertas_pc", return_value=[]):
+            texto = contexto.resumo_dia({"limite_disco_livre": 10, "limite_ram": 85})
+        self.assertIn("Petrolina", texto)
+        self.assertIn("reunião", texto)
+        self.assertIn("Nada urgente", texto)
+
+    def test_resumo_sem_internet_nao_inventa_clima(self):
+        with mock.patch.object(contexto, "clima", return_value={"ok": False, "erro": "off"}), \
+                mock.patch.object(contexto, "_alertas_pc", return_value=[]):
+            texto = contexto.resumo_dia({})
+        self.assertIn("não consegui consultar", texto)
 
 
 class TestProvider(unittest.TestCase):
