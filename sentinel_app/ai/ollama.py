@@ -79,7 +79,7 @@ def gerar_stream(cfg, prompt, sistema=None, imagem_b64=None, modelo=None,
         if r.status_code == 404:
             raise RuntimeError(f"Modelo '{modelo}' não instalado. Rode no terminal: ollama pull {modelo}")
         r.raise_for_status()
-        for linha in r.iter_lines():
+        for linha in r.iter_lines(chunk_size=1):
             if not linha:
                 continue
             dado = json.loads(linha)
