@@ -1306,6 +1306,10 @@ class App:
         if atalho:
             return atalho
 
+        modo = c.get("ia", {}).get("modo_resposta", "normal")
+        if n.startswith("resposta tecnica:") or n.startswith("resposta técnica:"):
+            modo = "tecnico"
+            t = t.split(":", 1)[1].strip()
         if not via_ia and c.get("ia", {}).get("ativa", True) and (c.get("ia", {}).get("provedor") or "ollama") != "ollama":
             from ..ai import cloud
             status_nuvem = cloud.status(c)
