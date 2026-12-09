@@ -17,7 +17,7 @@
       this.modo = "idle";
       this.ultimo = 0;
       this.rodando = false;
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
       this._criarEsfera();
       this._criarSprite();
       this._resize();
