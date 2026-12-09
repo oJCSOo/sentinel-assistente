@@ -102,6 +102,24 @@
         <button id="adminExit" class="adminDanger">Desativar modo administrador</button>
       </article>
       <article class="adminCard">
+        <span class="adminLabel">INTELIGÊNCIA ARTIFICIAL</span>
+        <strong>Provedor ativo</strong>
+        <p>Escolha o serviço de IA. A chave de API continua guardada nas variáveis de ambiente do Windows.</p>
+        <div class="sourceControls">
+          <select id="providerSelect" aria-label="Provedor de inteligência artificial">
+            <option value="ollama">Ollama (local)</option>
+            <option value="openai">OpenAI</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="groq">Groq</option>
+            <option value="custom">API compatível</option>
+          </select>
+          <button id="providerApply" class="adminAction">Aplicar</button>
+        </div>
+        <p id="providerStatus" class="providerStatus">Consultando configuração…</p>
+      </article>
+      <article class="adminCard">
         <span class="adminLabel">CÓDIGO-FONTE</span>
         <strong>Inspecionar Sentinel</strong>
         <p>Visualize arquivos centrais do projeto em modo somente leitura.</p>
