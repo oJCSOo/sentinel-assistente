@@ -416,4 +416,4 @@ Petrolina, DONO e orbe aparecendo, sem pedir senha de novo.
 
 ### Próximo passo exato
 
-Verificar sintaxe e executar `python -m unittest discover -s tests -v` em ambiente Windows/Python compatível; corrigir falhas; depois revisar o diff e abrir PR para `master`. Não integrar à `master` sem revisão.
+PR #1 aberto para revisão. Próximo passo: validar uma chamada real com a chave do provedor escolhida (sem enviar a chave pelo chat), revisar o diff e só então integrar à `master` com aprovação explícita.
