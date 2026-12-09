@@ -43,7 +43,7 @@ NAO = {"nao", "n", "no", "cancelar", "cancela", "agora nao"}
 CMDS = ["pesquisar", "pesquisa", "busca", "buscar", "procura", "procurar", "imagem", "imagens", "foto", "fotos",
         "noticia", "noticias", "novidade", "novidades", "ler", "resumir", "abrir", "fechar", "encerrar", "executar",
         "dicas", "app", "apps", "permissao", "permissoes", "bloquear", "liberar", "bloqueios", "meunome", "observar",
-        "modelo", "ajuda", "sobre", "ia", "atalho", "autostart", "config", "recarregar", "hora", "data", "processos",
+        "modelo", "provedor", "modo", "ajuda", "sobre", "ia", "atalho", "autostart", "config", "recarregar", "hora", "data", "processos",
         "erros", "inicio", "diagnostico", "limpar", "sair", "esquecer", "registro", "auditoria"]
 MULTI = ["limpar temporarios", "esquecer tudo", "registro on", "registro off", "observar parar",
          "autostart on", "autostart off", "autostart status"]
@@ -1212,6 +1212,28 @@ class App:
             return self.cmd_auditoria()
         if cn == "observar":
             return self.cmd_observar(arg)
+        if cn == "provedor" and arg:
+            nome_provedor = norm(arg).replace(" ", "")
+            nomes_validos = ("ollama", "openai", "openrouter", "gemini", "deepseek", "groq", "custom")
+            if nome_provedor not in nomes_validos:
+                return "Provedores: ollama, openai, openrouter, gemini, deepseek, groq ou custom."
+            c["ia"]["provedor"] = nome_provedor
+            nucleo.salvar_config(c)
+            if nome_provedor == "ollama":
+                return "Provedor selecionado: Ollama local."
+            from ..ai import cloud
+            st = cloud.status(c)
+            if st["ok"]:
+                return f"Provedor selecionado: {nome_provedor} · modelo {st['modelo']}."
+            return f"Provedor selecionado: {nome_provedor}. {st.get('motivo', '')}"
+
+        if cn == "modo" and arg:
+            modo = norm(arg)
+            if modo not in ("normal", "tecnico"):
+                return "Use: modo normal ou modo tecnico."
+            c["ia"]["modo_resposta"] = modo
+            nucleo.salvar_config(c)
+            return "Modo de resposta: " + ("técnico (respostas detalhadas)." if modo == "tecnico" else "normal.")
         if cn == "modelo" and len(arg.split()) == 2:
             tipo, nome = arg.split()
             if tipo in ("texto", "visao"):
