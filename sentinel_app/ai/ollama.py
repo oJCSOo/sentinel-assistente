@@ -72,7 +72,7 @@ def gerar_stream(cfg, prompt, sistema=None, imagem_b64=None, modelo=None,
         "messages": _mensagens(prompt, sistema, imagem_b64, historico),
         "stream": True,
         "keep_alive": keep_alive,
-        "options": {"temperature": temperatura, "num_predict": max_tokens, "num_ctx": CTX},
+        "options": {"temperature": temperatura, "num_predict": max_tokens, "num_ctx": int((cfg.get("ia") or {}).get("num_ctx", CTX))},
     }
     with requests.post(_url(cfg, "/api/chat"), json=corpo, stream=True,
                        timeout=(5, cfg["ia"]["timeout"])) as r:

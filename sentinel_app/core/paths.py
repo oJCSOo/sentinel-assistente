@@ -3,7 +3,7 @@
 import os
 
 APP = "Sentinel"
-VERSAO = "0.2.0-alpha.2"
+VERSAO = "0.2.1-alpha.1"
 
 PASTA = os.path.join(os.path.expanduser("~"), "Sentinel")
 ARQ_CONFIG = os.path.join(PASTA, "config.json")

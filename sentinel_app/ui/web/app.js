@@ -15,6 +15,7 @@
   let dados = { nome: "", dono: false, versao: "", modelo: "" };
   let pronto = false;
   let tentando = false;
+  let planoAutodesenvolvimento = null;
 
   // ------------------------------------------------------------- utilidades
   // a ponte do pywebview pode demorar (ou engasgar) na primeira chamada
@@ -61,9 +62,14 @@
     const tag = $("#donoTag");
     if (tag) {
       tag.classList.toggle("hidden", !ativo);
-      tag.textContent = ativo ? "ADMIN" : "DONO";
+      tag.textContent = ativo ? "PAINEL ADMIN" : "DONO";
     }
-    if (!ativo) $("#adminPanel").classList.add("hidden");
+    if (!ativo) {
+      $("#adminPanel").classList.add("hidden");
+      planoAutodesenvolvimento = null;
+      $("#selfDevApply").classList.add("hidden");
+      $("#selfDevPreview").classList.add("hidden");
+    }
   }
 
   function abrirPainelAdmin() {
@@ -110,6 +116,52 @@
       $("#sourceText").textContent = r.conteudo;
     } catch (e) {
       $("#sourceText").textContent = "Erro: " + e.message;
+    }
+  }
+
+  async function proporAutodesenvolvimento() {
+    if (body.dataset.admin !== "true") return;
+    const pedido = $("#selfDevRequest").value.trim();
+    if (!pedido) { toast("Descreva a melhoria que deseja."); return; }
+    planoAutodesenvolvimento = null;
+    $("#selfDevApply").classList.add("hidden");
+    $("#selfDevPreview").classList.add("hidden");
+    $("#selfDevStatus").textContent = "Analisando o código do projeto e preparando uma proposta…";
+    $("#selfDevPropose").disabled = true;
+    try {
+      const r = await comPrazo(pywebview.api.autodesenvolvimento_propor(pedido), 240000);
+      if (!r || !r.ok) throw new Error((r && r.erro) || "Não foi possível gerar a proposta.");
+      planoAutodesenvolvimento = r.id;
+      const blocos = (r.arquivos || []).map((f) =>
+        (f.novo ? "[NOVO ARQUIVO] " : "[ALTERAÇÃO] ") + f.caminho + "\n" + (f.diff || "(sem diff)") );
+      $("#selfDevPreview").textContent = r.resumo + "\n\n" + blocos.join("\n\n");
+      $("#selfDevPreview").classList.remove("hidden");
+      $("#selfDevApply").classList.remove("hidden");
+      $("#selfDevStatus").textContent = "Proposta pronta. Revise os arquivos e aprove somente se estiver de acordo.";
+    } catch (e) {
+      $("#selfDevStatus").textContent = "Não foi possível preparar a proposta: " + e.message;
+    } finally {
+      $("#selfDevPropose").disabled = false;
+    }
+  }
+
+  async function aplicarAutodesenvolvimento() {
+    if (body.dataset.admin !== "true" || !planoAutodesenvolvimento) return;
+    if (!window.confirm("Aplicar as alterações propostas? O Sentinel criará um backup antes e tentará validar o código.")) return;
+    const id = planoAutodesenvolvimento;
+    $("#selfDevApply").disabled = true;
+    $("#selfDevStatus").textContent = "Criando backup, aplicando arquivos e validando…";
+    try {
+      const r = await comPrazo(pywebview.api.autodesenvolvimento_aplicar(id), 90000);
+      if (!r || !r.ok) throw new Error((r && r.erro) || "A aplicação não foi concluída.");
+      planoAutodesenvolvimento = null;
+      $("#selfDevApply").classList.add("hidden");
+      $("#selfDevStatus").textContent = "Atualização aplicada. " + r.validacao + ". Backup: " + r.backup;
+      $("#selfDevPreview").textContent += "\n\nAPLICADO COM SUCESSO\n" + (r.arquivos || []).join("\n");
+    } catch (e) {
+      $("#selfDevStatus").textContent = "Falha: " + e.message + " Verifique se o backup foi preservado.";
+    } finally {
+      $("#selfDevApply").disabled = false;
     }
   }
 
@@ -296,7 +348,7 @@
       const evs = await comPrazo(pywebview.api.eventos(), 4000);
       if (Array.isArray(evs)) evs.forEach(tratar);
     } catch (e) { /* ponte ainda não pronta */ }
-    setTimeout(poll, 90);
+    setTimeout(poll, pensando ? 45 : 140);
   }
 
   // ------------------------------------------------------------------ início
@@ -450,6 +502,8 @@
     $("#adminClose").onclick = () => $("#adminPanel").classList.add("hidden");
     $("#providerApply").onclick = aplicarProvedor;
     $("#sourceLoad").onclick = carregarCodigo;
+    $("#selfDevPropose").onclick = proporAutodesenvolvimento;
+    $("#selfDevApply").onclick = aplicarAutodesenvolvimento;
     $("#adminExit").onclick = () => {
       $("#adminPanel").classList.add("hidden");
       $("#txt").value = "dono off";

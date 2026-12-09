@@ -2,9 +2,9 @@ name: tests
 
 on:
   push:
-    branches: ["master", "alpha-2/**"]
+    branches: ["master", "alpha-2/**", "alpha-2.1/**"]
   pull_request:
-    branches: ["master"]
+    branches: ["master", "alpha-2/**", "alpha-2.1/**"]
 
 jobs:
   unittest:
