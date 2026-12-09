@@ -222,6 +222,84 @@ class Api:
         except OSError as erro:
             return {"ok": False, "erro": str(erro)}
 
+    def autodesenvolvimento_iniciar(self, pedido):
+        """Inicia a geração em segundo plano e devolve imediatamente um identificador."""
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        pedido = (pedido or "").strip()
+        if not pedido:
+            return {"ok": False, "erro": "Descreva a melhoria desejada."}
+        identificador = uuid.uuid4().hex
+        with self._dev_jobs_lock:
+            antigos = sorted(self._dev_jobs.items(), key=lambda x: x[1].get("criado", 0))
+            for chave, job in antigos[:-8]:
+                if job.get("estado") in ("concluido", "erro"):
+                    self._dev_jobs.pop(chave, None)
+            self._dev_jobs[identificador] = {
+                "estado": "iniciando", "etapa": "iniciando",
+                "mensagem": "Preparando o engenheiro…", "criado": time.time()
+            }
+
+        def atualizar(etapa, mensagem):
+            with self._dev_jobs_lock:
+                job = self._dev_jobs.get(identificador)
+                if job:
+                    job.update(estado="executando", etapa=etapa, mensagem=mensagem)
+
+        def executar():
+            try:
+                resultado = self._autodesenvolvimento.propor(
+                    pedido, self._motor.cfg, progresso=atualizar)
+                with self._dev_jobs_lock:
+                    job = self._dev_jobs.get(identificador)
+                    if job:
+                        job.update(estado="concluido", etapa="concluido",
+                                   mensagem="Proposta pronta para revisão.", resultado=resultado)
+            except Exception as erro:
+                log(f"autodesenvolvimento assíncrono falhou: {erro!r}")
+                with self._dev_jobs_lock:
+                    job = self._dev_jobs.get(identificador)
+                    if job:
+                        job.update(estado="erro", etapa="erro", mensagem=str(erro))
+
+        threading.Thread(target=executar, name="SentinelDev", daemon=True).start()
+        return {"ok": True, "job_id": identificador}
+
+    def autodesenvolvimento_status(self, identificador):
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        with self._dev_jobs_lock:
+            job = self._dev_jobs.get(str(identificador or ""))
+            if not job:
+                return {"ok": False, "erro": "Tarefa não encontrada ou expirada."}
+            return {"ok": True, **dict(job)}
+
+    def otimizador_listar(self):
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        try:
+            from ..core import system_optimizer
+            return {"ok": True, "processos": system_optimizer.listar_candidatos()}
+        except Exception as erro:
+            return {"ok": False, "erro": str(erro)}
+
+    def otimizador_encerrar(self, pid, nome):
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        try:
+            from ..core import system_optimizer
+            resultado = system_optimizer.encerrar(pid, nome)
+            audit.registrar("otimizador_pc", texto=f"encerrar {nome} PID {pid}",
+                            resultado="ok" if resultado.get("ok") else "negado",
+                            detalhe=resultado.get("metodo") or resultado.get("erro"),
+                            usuario=self._motor.perfil.get("nome"))
+            return resultado
+        except Exception as erro:
+            audit.registrar("otimizador_pc", texto=f"encerrar PID {pid}",
+                            resultado="erro", detalhe=str(erro),
+                            usuario=self._motor.perfil.get("nome"))
+            return {"ok": False, "erro": str(erro)}
+
     def autodesenvolvimento_propor(self, pedido):
         """Gera uma proposta de código; não altera arquivos."""
         if not self._motor.cfg.get("dono"):
