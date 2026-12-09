@@ -694,7 +694,8 @@
     $("#providerApply").onclick = aplicarProvedor;
     $("#sourceLoad").onclick = carregarCodigo;
     $("#optimizerScan").onclick = atualizarOtimizador;
-    $("#optimizerCloseSelected").onclick = encerrarSelecionados;\n    $("#diagRefresh").onclick = atualizarDiagnostico;
+    $("#optimizerCloseSelected").onclick = encerrarSelecionados;
+    $("#diagRefresh").onclick = atualizarDiagnostico;
     $("#diagExport").onclick = exportarDiagnostico;
     $("#selfDevPropose").onclick = proporAutodesenvolvimento;
     $("#selfDevApply").onclick = aplicarAutodesenvolvimento;
