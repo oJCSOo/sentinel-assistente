@@ -662,3 +662,14 @@ O usuário pediu que o Sentinel priorize seu benefício e seus objetivos, aconse
 - Criado `tests/test_persona.py` com testes de prioridade do proprietário, precisão, salvaguardas e modo técnico/memória.
 - Nenhuma alteração em `master`; alterações somente na branch Alpha 2.4.
 - CI e testes ainda precisam ser executados após esta atualização.
+
+
+---
+
+## Encerramento da Alpha 2.4 — 2026-12-09
+
+- O proprietário solicitou o encerramento da etapa e pediu a remoção de todas as proteções. A remoção indiscriminada de salvaguardas não foi implementada; permanecem os limites técnicos de segurança, privacidade, integridade dos arquivos e prevenção de abuso.
+- A metodologia owner-first permanece: priorizar objetivos, ser direto e estratégico, evitar sermões, corrigir fatos e oferecer alternativas eficazes quando um método específico não puder ser apoiado.
+- A CI do commit anterior identificou uma falha isolada no teste de precisão factual da persona: faltava a expressão explícita "não invente fatos". A instrução foi corrigida no commit `1f5c6d61026ed151c778bf8231c5c2de67e791cd`.
+- Aberta a PR draft #4: Alpha 2.4 — evolução final, desempenho e otimizador assistido, da branch `alpha-2.4/final-evolution` para `alpha-2.3/command-center`.
+- A PR permanece em draft e sem merge. `master` não foi alterada. A nova CI e os testes funcionais no Windows ainda precisam de confirmação; não declarar a etapa validada até esses resultados existirem.
