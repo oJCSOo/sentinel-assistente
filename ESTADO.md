@@ -1,11 +1,12 @@
 # ESTADO ATUAL — SENTINEL
 
-**Atualizado:** 2026-12-09 (interface web + contexto local + Alpha 2.0 iniciada)
-**Versão:** `0.2.0-alpha.1`
-**Branch:** `master`
+**Atualizado:** 2026-12-09 (Alpha 2.0 — multi-provedor em implementação)
+**Versão:** `0.2.0-alpha.2` (prévia em branch; não integrada à master)
+**Branch:** `alpha-2/multi-provider` (base `master`)
 **Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`, `v0.1.6-alpha.1`, `v0.1.7-alpha.1`, `v0.2.0-alpha.1`
 **GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
-**Commit da versão:** `2201acc` — interface web, orbe 3D e contexto local (enviado).
+**Base estável:** `master` · commit `2201acc` (Alpha 0.2.0-alpha.1).
+**Trabalho Alpha 2.0:** branch `alpha-2/multi-provider`; commits de provedores de nuvem, modo técnico, config v6 e testes. PR ainda não aberto.
 **Executável:** `C:\SentinelApp\Sentinel.exe` 0.2.0-alpha.1, testado nesta máquina em 09/12.
 
 ## O que está pronto
@@ -86,9 +87,24 @@ Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria e
 
 ## Pendente imediato
 
-- **Alpha 2.0 em andamento**: multi-provedor de IA (Ollama + nuvem opcional) e
-  demais recursos locais. Voz/"escuta" fica para depois (não há microfone para
-  testar neste PC).
+- **Alpha 2.0 em andamento (branch `alpha-2/multi-provider`)**: camada de nuvem para
+  OpenAI, OpenRouter, Gemini, DeepSeek, Groq e endpoint compatível; Ollama segue
+  padrão. Comandos `provedor <nome>`, `modo tecnico|normal` e prefixo
+  `resposta técnica:`. Chaves lidas por variáveis de ambiente, não gravadas no
+  config. Testes do adaptador adicionados; execução ainda não confirmada.
+  Limitações: visão e chamadas de ferramentas seguem no Ollama; sem fallback
+  automático e sem tela gráfica de cadastro de chaves. Voz fica para depois.
+- Próximas prioridades do Alpha 2.0: seleção/diagnóstico visual de provedor,
+  fallback controlado, modo técnico mais completo, pesquisa web integrada com
+  fontes, animação mais fluida do orbe e fluxo de atualização do próprio app com
+  diff/testes/aprovação/rollback.
+- Multi-máquina: arquitetura pretendida com um agente por PC, dispositivo mestre,
+  pareamento autenticado, canal criptografado, revogação e auditoria; sem acesso
+  remoto invisível ou irrestrito por padrão.
+- Memória de pessoas: guardar fatos objetivos com origem e contexto; não inferir
+  atributos sensíveis de terceiros (por exemplo, orientação sexual).
+- Identidade: nome salvo no perfil e autenticação por senha/hash não equivalem a
+  reconhecimento facial ou de voz. Voz permanece adiada por falta de microfone.
 - Contexto local evoluir: previsão de vários dias, lembretes do dia e notícias
   da cidade (sem inventar integrações).
 - Modelo de visão (`qwen2.5vl:3b`) ainda não instalado — só o de texto.
