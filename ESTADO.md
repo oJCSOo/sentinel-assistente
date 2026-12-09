@@ -6,7 +6,7 @@
 **Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`, `v0.1.6-alpha.1`, `v0.1.7-alpha.1`, `v0.2.0-alpha.1`
 **GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
 **Base estável:** `master` · commit `2201acc` (Alpha 0.2.0-alpha.1).
-**Trabalho Alpha 2.0:** branch `alpha-2/multi-provider`; commits de provedores de nuvem, modo técnico, config v6 e testes. PR ainda não aberto.
+**Trabalho Alpha 2.0:** branch `alpha-2/multi-provider`; commits de provedores de nuvem, modo técnico, config v6 e testes. PR #1 aberto para revisão: https://github.com/oJCSOo/sentinel-assistente/pull/1.
 **Executável:** `C:\SentinelApp\Sentinel.exe` 0.2.0-alpha.1, testado nesta máquina em 09/12.
 
 ## O que está pronto
