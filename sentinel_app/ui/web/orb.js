@@ -7,7 +7,8 @@
   class Orbe {
     constructor(canvas, opcoes) {
       this.cv = canvas;
-      this.ctx = canvas.getContext("2d");
+      this.ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
+      this.ctx.imageSmoothingEnabled = true;
       this.op = Object.assign({ raio: 0.30, pontos: 1, aneis: true }, opcoes || {});
       this.ax = -0.35;
       this.ay = 0.6;
@@ -16,7 +17,7 @@
       this.modo = "idle";
       this.ultimo = 0;
       this.rodando = false;
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       this._criarEsfera();
       this._criarSprite();
       this._resize();
@@ -132,6 +133,9 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, W, H);
       ctx.scale(this.dpr, this.dpr);
+      ctx.imageSmoothingEnabled = true;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
 
       const andando = this.modo === "pensando" ? 1.7 : 1;
       this.ay += dt * 0.22 * andando;
@@ -193,7 +197,7 @@
       }
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.15;
       for (const [a, b] of this.arestas) {
         const pa = P[a], pb = P[b];
         const z = (pa.z + pb.z) / 2;
@@ -258,8 +262,8 @@
       for (const d of defs) {
         const ang = t * d.vel + d.giro;
         const pontos = [];
-        for (let i = 0; i <= 90; i++) {
-          const a = (i / 90) * Math.PI * 2;
+        for (let i = 0; i <= 180; i++) {
+          const a = (i / 180) * Math.PI * 2;
           let x = Math.cos(a) * d.r, y = Math.sin(a) * d.r, z = 0;
           // inclina o anel
           const yy = y * Math.cos(d.incl) - z * Math.sin(d.incl);
@@ -278,7 +282,7 @@
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         ctx.strokeStyle = `rgba(${d.cor},${camada === "front" ? 0.42 : 0.18})`;
-        ctx.lineWidth = camada === "front" ? 1.6 : 1.1;
+        ctx.lineWidth = camada === "front" ? 1.45 : 1.05;
         ctx.beginPath();
         ctx.moveTo(pontos[0].x, pontos[0].y);
         for (let i = 1; i < pontos.length; i++) ctx.lineTo(pontos[i].x, pontos[i].y);
