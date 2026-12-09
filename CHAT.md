@@ -578,3 +578,9 @@ Transformar o painel administrativo num Centro de Comando do PC, com métricas l
 - O teste de integração visual no Windows ainda precisa ser feito pelo usuário.
 - PR #2 da Alpha 2.1 permanece aberto e separado; nenhum merge foi executado.
 - Não houve alteração em master.
+
+
+### Correção após primeira CI
+- A primeira execução de testes encontrou um caso real de portabilidade: em Linux de CI, a variável `SystemDrive` não existe e a remoção de barras transformava a raiz `/` em caminho vazio.
+- Corrigido o fallback: usa `SystemDrive` no Windows e a raiz do sistema operacional nos demais ambientes.
+- A falha foi identificada pelos testes automatizados; não foi ocultada. A nova execução da CI precisa confirmar a correção.
