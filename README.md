@@ -112,6 +112,44 @@ Contexto local: `clima`, `agenda`, `agendar 15:30 dentista`,
 Cada ação tem nível `sempre`, `perguntar` ou `nunca` (`permissao <acao> <nivel>`).
 Ações destrutivas passam pelo motor de permissões e são registradas na auditoria.
 
+## Provedores de IA (Alpha 2.0)
+
+O Sentinel pode conversar pelo Ollama local ou por APIs compatíveis com Chat Completions:
+OpenAI, OpenRouter, Google Gemini, DeepSeek, Groq e endpoint personalizado.
+
+Selecione no chat:
+
+```text
+provedor ollama
+provedor openai
+provedor openrouter
+provedor gemini
+provedor deepseek
+provedor groq
+modo normal
+modo tecnico
+ia
+```
+
+Para provedores de nuvem, defina a chave como variável de ambiente do Windows e reinicie o Sentinel. Exemplo no PowerShell (não cole sua chave no chat nem no Git):
+
+```powershell
+setx OPENAI_API_KEY "SUA_CHAVE"
+```
+
+Variáveis aceitas: `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`,
+`DEEPSEEK_API_KEY`, `GROQ_API_KEY`. O endpoint personalizado usa
+`SENTINEL_API_KEY`; configure também `ia.provedores.custom.base_url` e
+`ia.provedores.custom.modelo` no `%USERPROFILE%\\Sentinel\\config.json`.
+
+As chaves não são gravadas no `config.json`. O Sentinel não presume que um provedor
+seja gratuito: preço, limites e disponibilidade dependem da conta e do serviço.
+O Ollama continua sendo a opção local e padrão. Imagens/visão e ferramentas com
+chamadas estruturadas ainda usam o caminho local legado nesta etapa.
+
+Use `resposta técnica: <pergunta>` para detalhar uma única resposta, ou
+`modo tecnico` para manter o modo técnico até voltar a `modo normal`.
+
 ## IA local (opcional)
 
 O Sentinel funciona sem IA. Para usar o Ollama:
