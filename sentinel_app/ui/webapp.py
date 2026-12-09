@@ -66,13 +66,15 @@ class Motor(App):
             self._evento("mensagem", texto=f"Erro na interface: {e}", tag="erro")
 
     def _executar(self, fn, texto=None):
+        dono_antes = bool(self.cfg.get("dono"))
         try:
             r = fn()
             audit.registrar("execucao", texto=texto, resultado="ok",
                             detalhe=r, usuario=self.perfil.get("nome"))
             if r:
                 self.dizer(r)
-            self._evento("admin", ativo=bool(self.cfg.get("dono")))
+            if dono_antes != bool(self.cfg.get("dono")):
+                self._evento("admin", ativo=bool(self.cfg.get("dono")))
         except PermissionError as e:
             audit.registrar("execucao", texto=texto, resultado="negado",
                             detalhe=str(e), usuario=self.perfil.get("nome"))
@@ -172,6 +174,25 @@ class Api:
     def eventos(self):
         return self._motor.eventos()
 
+    def selecionar_provedor(self, nome):
+        """Troca o provedor selecionado; credenciais permanecem no ambiente."""
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        nome = (nome or "").strip().lower()
+        if nome != "ollama":
+            from ..ai.cloud import PROVEDORES
+            if nome not in PROVEDORES:
+                return {"ok": False, "erro": "Provedor desconhecido."}
+        ia = self._motor.cfg.setdefault("ia", {})
+        ia["provedor"] = nome
+        if nome != "ollama":
+            from ..ai.cloud import PROVEDORES
+            extras = ia.setdefault("provedores", {}).setdefault(nome, {})
+            extras.setdefault("modelo", PROVEDORES[nome]["modelo"])
+        from ..core import salvar_config
+        salvar_config(self._motor.cfg)
+        return {"ok": True, "provedor": nome}
+
     def codigo_fonte(self, caminho):
         """Entrega apenas arquivos de código permitidos e somente ao dono."""
         if not self._motor.cfg.get("dono"):
@@ -186,7 +207,7 @@ class Api:
         }
         if caminho not in permitidos:
             return {"ok": False, "erro": "Arquivo não permitido."}
-        raiz = os.path.abspath(os.path.join(AQUI, "..", "..", ".."))
+        raiz = os.path.abspath(os.path.join(AQUI, "..", ".."))
         alvo = os.path.abspath(os.path.join(raiz, caminho))
         if os.path.commonpath((raiz, alvo)) != raiz:
             return {"ok": False, "erro": "Caminho inválido."}
