@@ -280,10 +280,10 @@
       case "admin":
         definirAdmin(!!ev.ativo);
         if (ev.ativo) {
-          toast("Modo administrador ativado.");
+          toast("Acesso liberado.");
           abrirPainelAdmin();
         } else {
-          toast("Modo administrador desativado.");
+          toast("Acesso encerrado.");
         }
         break;
       case "sair":
