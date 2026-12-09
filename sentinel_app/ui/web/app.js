@@ -279,6 +279,11 @@
       lista.forEach(p => {
         const linha = document.createElement("div");
         linha.className = "optimizerRow";
+        const selecionar = document.createElement("input");
+        selecionar.type = "checkbox";
+        selecionar.className = "optimizerCheck";
+        selecionar.dataset.pid = String(p.pid);
+        selecionar.addEventListener("change", atualizarSelecaoOtimizador);
         const info = document.createElement("div");
         info.className = "optimizerInfo";
         const nome = document.createElement("strong");
@@ -288,9 +293,9 @@
         info.append(nome, detalhe);
         const acao = document.createElement("button");
         acao.className = "optimizerClose";
-        acao.textContent = "Encerrar";
+        acao.textContent = "Encerrar";\n        acao.dataset.process = p.processo;
         acao.onclick = () => encerrarAppOpcional(p, linha, acao);
-        linha.append(info, acao);
+        linha.append(selecionar, info, acao);
         area.appendChild(linha);
       });
       $("#optimizerStatus").textContent = lista.length + " processo(s) opcional(is) encontrado(s).";
@@ -317,6 +322,37 @@
       botao.textContent = "Tentar novamente";
       $("#optimizerStatus").textContent = e.message;
     }
+  }
+
+  function atualizarSelecaoOtimizador() {
+    const total = $("#optimizerList").querySelectorAll(".optimizerCheck:checked").length;
+    $("#optimizerCloseSelected").disabled = total === 0;
+    $("#optimizerCloseSelected").textContent = total
+      ? "Otimizar " + total + " selecionado(s)"
+      : "Otimizar selecionados";
+  }
+
+  async function encerrarSelecionados() {
+    if (body.dataset.admin !== "true") return;
+    const checks = Array.from($("#optimizerList").querySelectorAll(".optimizerCheck:checked"));
+    if (!checks.length) return;
+    if (!window.confirm("O Sentinel tentará encerrar normalmente " + checks.length +
+      " aplicativo(s) opcional(is). Downloads, chamadas ou tarefas não salvas podem ser interrompidos. Continuar?")) return;
+    $("#optimizerCloseSelected").disabled = true;
+    let encerrados = 0, falhas = [];
+    for (const check of checks) {
+      const linha = check.closest(".optimizerRow");
+      const pid = Number(check.dataset.pid);
+      const nome = linha.querySelector(".optimizerClose").dataset.process;
+      try {
+        const r = await comPrazo(pywebview.api.otimizador_encerrar(pid, nome), 7000);
+        if (r && r.ok) { linha.remove(); encerrados++; }
+        else falhas.push((r && r.erro) || "PID " + pid);
+      } catch (e) { falhas.push(e.message); }
+    }
+    $("#optimizerStatus").textContent = encerrados + " aplicativo(s) encerrado(s) normalmente." +
+      (falhas.length ? " Não encerrados: " + falhas.join("; ") : "");
+    atualizarSelecaoOtimizador();
   }
 
   // ---------------------------------------------------------------- estados
@@ -656,7 +692,7 @@
     $("#adminClose").onclick = () => $("#adminPanel").classList.add("hidden");
     $("#providerApply").onclick = aplicarProvedor;
     $("#sourceLoad").onclick = carregarCodigo;
-    $("#optimizerScan").onclick = atualizarOtimizador;\n    $("#diagRefresh").onclick = atualizarDiagnostico;
+    $("#optimizerScan").onclick = atualizarOtimizador;\n    $("#optimizerCloseSelected").onclick = encerrarSelecionados;\n    $("#diagRefresh").onclick = atualizarDiagnostico;
     $("#diagExport").onclick = exportarDiagnostico;
     $("#selfDevPropose").onclick = proporAutodesenvolvimento;
     $("#selfDevApply").onclick = aplicarAutodesenvolvimento;
