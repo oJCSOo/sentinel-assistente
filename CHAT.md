@@ -479,5 +479,5 @@ PR #1 aberto para revisão. Próximo passo: validar uma chamada real com a chave
 - Continuar na branch `alpha-2/multi-provider`, não fazer merge na `master` sem revisão e aprovação explícita.
 - Próximo teste local: iniciar Sentinel e confirmar que abre em modo normal; digitar a chave e confirmar que o modo admin é ativado; fechar e abrir novamente e confirmar que voltou ao modo normal.
 - Conferir a intensidade do verde na tela real do Windows e ajustar caso ainda não esteja forte o suficiente.
-- Validar o CSS/JS e executar a suíte de testes após baixar a branch atualizada.
+- CI do GitHub Actions no commit `0fb3cd98d7b04d8091e47c7f6bdd251cf3359179`: **sucesso** (compilação Python, sintaxe JS e testes automatizados). O teste visual final ainda depende de execução no Windows do usuário.
 - O usuário quer que cada sessão de trabalho seja acrescentada a este `CHAT.md` no GitHub, sem apagar conversas anteriores e sem registrar senhas, tokens ou chaves.
