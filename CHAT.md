@@ -445,3 +445,39 @@ PR #1 aberto para revisão. Próximo passo: validar uma chamada real com a chave
 - Atualização automática com prévia/testes/rollback e controle multi-máquina com pareamento seguro ainda precisam ser implementados.
 - Não implementar inferência de atributos sensíveis de terceiros; memória de contatos deve guardar fatos objetivos com origem.
 - Voz permanece adiada por falta de microfone para teste.
+
+---
+
+## Sessão 2026-12-09 — Correção do modo administrador e identidade visual
+
+**Local:** ChatGPT + GitHub  
+**Branch:** `alpha-2/multi-provider` · **PR:** #1 (aberto; não integrado à master)
+
+### Diálogo desta continuação
+
+**Usuário:** pq ja iniciou no mod adm? e eu nao qr q ele fala ah modo adm ficou verde e bla bla bla e qr um verde mais forte, retire o vermelho, lembre de salvar todas as msgs desse caht no git pra quando eu for continuar em outra IA ela saber de onde paramos
+
+**Assistente:** A inicialização em modo administrador não deveria ser automática: o padrão deve ser modo normal, e o modo administrador só deve entrar após uma ativação explícita e autorizada. Também vou ajustar a identidade visual para um verde mais forte, sem vermelho, e registrar essas decisões no histórico do projeto para a próxima IA.
+
+### Diagnóstico confirmado no código
+
+- O motivo de abrir em modo administrador era que `_ativar_dono()` gravava `dono: true` em `config.json` e no perfil, e a inicialização reutilizava esse estado no próximo início.
+- O selo ADMIN e o painel eram ativados diretamente a partir desse valor persistido em `Api.estado()`.
+- A resposta de ativação também era longa e explicava onde encontrar o painel, além de haver avisos visuais com o nome completo do modo.
+
+### Correções enviadas nesta rodada
+
+- Modo administrador passa a ser **temporário, apenas durante a execução atual**.
+- Ao iniciar o Sentinel, qualquer estado administrativo antigo é zerado e salvo como desligado; é necessário digitar novamente a chave para ativar.
+- Ativar/desativar o modo não grava mais `dono: true` no arquivo de configuração ou perfil.
+- Resposta de ativação reduzida para: "Acesso de administrador liberado."
+- Avisos visuais reduzidos para "Acesso liberado." e "Acesso encerrado."; sem comentários sobre cor ou aparência.
+- Tema administrativo ajustado para verde mais intenso e uniforme; removidos os tons vermelhos do tema, mantendo alertas em âmbar quando necessário.
+
+### Estado de continuidade
+
+- Continuar na branch `alpha-2/multi-provider`, não fazer merge na `master` sem revisão e aprovação explícita.
+- Próximo teste local: iniciar Sentinel e confirmar que abre em modo normal; digitar a chave e confirmar que o modo admin é ativado; fechar e abrir novamente e confirmar que voltou ao modo normal.
+- Conferir a intensidade do verde na tela real do Windows e ajustar caso ainda não esteja forte o suficiente.
+- Validar o CSS/JS e executar a suíte de testes após baixar a branch atualizada.
+- O usuário quer que cada sessão de trabalho seja acrescentada a este `CHAT.md` no GitHub, sem apagar conversas anteriores e sem registrar senhas, tokens ou chaves.
