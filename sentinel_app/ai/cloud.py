@@ -120,6 +120,8 @@ def gerar_stream(cfg, prompt, sistema=None, historico=None, max_tokens=500,
                     detalhe = (r.text or "")[:500]
                 raise RuntimeError(f"{nome}: HTTP {r.status_code}. {detalhe}".strip())
             for linha in r.iter_lines(decode_unicode=True):
+                if isinstance(linha, bytes):
+                    linha = linha.decode("utf-8", "replace")
                 if not linha or not linha.startswith("data:"):
                     continue
                 dado = linha[5:].strip()
