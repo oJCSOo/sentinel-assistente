@@ -91,7 +91,7 @@ Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria e
   OpenAI, OpenRouter, Gemini, DeepSeek, Groq e endpoint compatível; Ollama segue
   padrão. Comandos `provedor <nome>`, `modo tecnico|normal` e prefixo
   `resposta técnica:`. Chaves lidas por variáveis de ambiente, não gravadas no
-  config. Testes do adaptador adicionados; execução ainda não confirmada.
+  config. CI do GitHub Actions: 39 testes aprovados (Python 3.12).
   Limitações: visão e chamadas de ferramentas seguem no Ollama; sem fallback
   automático e sem tela gráfica de cadastro de chaves. Voz fica para depois.
 - Próximas prioridades do Alpha 2.0: seleção/diagnóstico visual de provedor,
