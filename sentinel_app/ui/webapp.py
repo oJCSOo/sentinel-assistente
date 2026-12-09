@@ -72,6 +72,7 @@ class Motor(App):
                             detalhe=r, usuario=self.perfil.get("nome"))
             if r:
                 self.dizer(r)
+            self._evento("admin", ativo=bool(self.cfg.get("dono")))
         except PermissionError as e:
             audit.registrar("execucao", texto=texto, resultado="negado",
                             detalhe=str(e), usuario=self.perfil.get("nome"))
@@ -170,6 +171,31 @@ class Api:
 
     def eventos(self):
         return self._motor.eventos()
+
+    def codigo_fonte(self, caminho):
+        """Entrega apenas arquivos de código permitidos e somente ao dono."""
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        permitidos = {
+            "sentinel.py",
+            "sentinel_app/ui/webapp.py",
+            "sentinel_app/ui/web/app.js",
+            "sentinel_app/ui/web/app.css",
+            "sentinel_app/ai/cloud.py",
+            "sentinel_app/core/config.py",
+        }
+        if caminho not in permitidos:
+            return {"ok": False, "erro": "Arquivo não permitido."}
+        raiz = os.path.abspath(os.path.join(AQUI, "..", "..", ".."))
+        alvo = os.path.abspath(os.path.join(raiz, caminho))
+        if os.path.commonpath((raiz, alvo)) != raiz:
+            return {"ok": False, "erro": "Caminho inválido."}
+        try:
+            with open(alvo, "r", encoding="utf-8") as arquivo:
+                conteudo = arquivo.read(300000)
+            return {"ok": True, "conteudo": conteudo}
+        except OSError as erro:
+            return {"ok": False, "erro": str(erro)}
 
     def entrar(self, senha):
         ok = identidade.liberar(senha or "")
