@@ -5,6 +5,8 @@
 **Branch:** `master`
 **Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`, `v0.1.6-alpha.1`, `v0.1.7-alpha.1`, `v0.2.0-alpha.1`
 **GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
+**Commit da versão:** `2201acc` — interface web, orbe 3D e contexto local (enviado).
+**Executável:** `C:\SentinelApp\Sentinel.exe` 0.2.0-alpha.1, testado nesta máquina em 09/12.
 
 ## O que está pronto
 
