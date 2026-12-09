@@ -127,17 +127,26 @@ class Autodesenvolvimento:
         )
         provedor = (cfg.get("ia") or {}).get("provedor", "ollama").lower()
         informar("geracao", "Gerando a implementação com o modelo selecionado…")
+        partes, caracteres = [], 0
         if provedor == "ollama":
             from ..ai import ollama
             cfg_local = dict(cfg)
             cfg_local["ia"] = dict(cfg.get("ia") or {})
             cfg_local["ia"]["num_ctx"] = 6144
-            texto = ollama.gerar(cfg_local, prompt, sistema=sistema, max_tokens=2600)
+            fluxo = ollama.gerar_stream(
+                cfg_local, prompt, sistema=sistema, max_tokens=2600, temperatura=0.15
+            )
         else:
             from ..ai import cloud
-            texto = "".join(cloud.gerar_stream(
+            fluxo = cloud.gerar_stream(
                 cfg, prompt, sistema=sistema, max_tokens=5200, temperatura=0.15
-            ))
+            )
+        for pedaco in fluxo:
+            partes.append(pedaco)
+            caracteres += len(pedaco)
+            if caracteres and caracteres % 300 < len(pedaco):
+                informar("geracao", f"Modelo escrevendo a implementação… {caracteres} caracteres recebidos")
+        texto = "".join(partes)
         informar("validacao", "Verificando a estrutura do plano e os caminhos…")
         fence = chr(96) * 3
         texto = texto.strip().replace(fence + "json", "").replace(fence, "").strip()
