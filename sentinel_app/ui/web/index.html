@@ -141,6 +141,32 @@
         <p>O fluxo de atualização com prévia, testes e reversão e o painel da máquina-mestre serão conectados nas próximas etapas. Ainda não há acesso remoto ativo.</p>
       </article>
     </div>
+  <section id="systemDiagnostics" class="diagnosticsCard" aria-label="Diagnóstico do computador">
+    <div class="selfDevHead">
+      <div>
+        <span class="adminLabel">CENTRO DE COMANDO / MONITORAMENTO LOCAL</span>
+        <h3>Saúde deste computador</h3>
+        <p>Métricas em tempo real, gargalos e processos que mais consomem memória. Os dados ficam neste PC.</p>
+      </div>
+      <span id="diagHealth" class="diagHealth">AGUARDANDO COLETA</span>
+    </div>
+    <div class="diagActions">
+      <button id="diagRefresh" class="adminAction">Atualizar diagnóstico</button>
+      <button id="diagExport" class="adminAction">Salvar relatório JSON</button>
+      <span id="diagUpdated" class="providerStatus">Nenhuma coleta realizada.</span>
+    </div>
+    <div class="diagMetrics">
+      <article class="diagMetric"><span>CPU</span><strong id="diagCpu">—</strong><div class="diagTrack"><i id="diagCpuBar"></i></div><small id="diagCpuMeta">Processador</small></article>
+      <article class="diagMetric"><span>MEMÓRIA RAM</span><strong id="diagRam">—</strong><div class="diagTrack"><i id="diagRamBar"></i></div><small id="diagRamMeta">Memória disponível</small></article>
+      <article class="diagMetric"><span>DISCO</span><strong id="diagDisk">—</strong><div class="diagTrack"><i id="diagDiskBar"></i></div><small id="diagDiskMeta">Unidade do sistema</small></article>
+      <article class="diagMetric"><span>TEMPO LIGADO</span><strong id="diagUptime">—</strong><small id="diagUptimeMeta">Desde a última inicialização</small></article>
+    </div>
+    <div class="diagLower">
+      <article class="diagSubcard"><span class="adminLabel">ALERTAS E RECOMENDAÇÕES</span><div id="diagAlerts" class="diagList">Clique em atualizar para analisar o computador.</div></article>
+      <article class="diagSubcard"><span class="adminLabel">PROCESSOS / MAIOR USO DE RAM</span><div id="diagProcesses" class="diagList">Aguardando coleta.</div></article>
+    </div>
+    <div id="diagHardware" class="diagHardware">Hardware: aguardando coleta.</div>
+  </section>
   <section id="selfDevCard" class="selfDevCard">
     <div class="selfDevHead">
       <div>

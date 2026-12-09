@@ -559,3 +559,30 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   body::before { animation:none !important; }
 }
+
+
+/* Alpha 2.3 — Centro de Comando e telemetria local. */
+.diagnosticsCard {
+  margin-top: 18px; padding: 22px;
+  border: 1px solid rgba(0,255,120,.38); border-radius: 16px;
+  background: linear-gradient(145deg, rgba(3,27,15,.91), rgba(4,18,12,.96));
+}
+.diagActions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:15px; }
+.diagActions button { padding:10px 14px; border-radius:10px; cursor:pointer; }
+.diagActions button:disabled { opacity:.5; cursor:wait; }
+.diagHealth { color:#8dffc0; font:10px var(--mono); letter-spacing:.12em; white-space:nowrap; }
+.diagHealth.warning { color:#ffd27a; }
+.diagMetrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:18px; }
+.diagMetric { min-width:0; padding:16px; border:1px solid rgba(0,245,115,.22); border-radius:12px; background:rgba(0,9,4,.48); }
+.diagMetric span { color:#7fc99b; font:9px var(--mono); letter-spacing:.14em; }
+.diagMetric strong { display:block; margin:9px 0 10px; color:#eafff1; font:25px var(--mono); }
+.diagMetric small { display:block; margin-top:8px; color:#9ac7aa; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+.diagTrack { height:5px; border-radius:9px; background:rgba(255,255,255,.09); overflow:hidden; }
+.diagTrack i { display:block; width:0; height:100%; border-radius:9px; background:linear-gradient(90deg,#00a84f,#00ff78); transition:width .4s ease; }
+.diagTrack i.critico { background:linear-gradient(90deg,#ffb347,#ff5e62); }
+.diagLower { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+.diagSubcard { min-width:0; padding:16px; border:1px solid rgba(0,245,115,.20); border-radius:12px; background:rgba(0,8,4,.38); }
+.diagList { margin-top:12px; color:#c9f5d5; font:11px/1.8 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+.diagHardware { margin-top:12px; padding-top:12px; border-top:1px solid rgba(0,245,115,.18); color:#83b99a; font:10px/1.7 var(--mono); overflow-wrap:anywhere; }
+@media (max-width:900px) { .diagMetrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:650px) { .diagLower { grid-template-columns:1fr; } .diagMetrics { grid-template-columns:1fr 1fr; } .diagMetric strong { font-size:20px; } }

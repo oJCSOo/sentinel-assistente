@@ -247,6 +247,38 @@ class Api:
                             detalhe=str(erro), usuario=self._motor.perfil.get("nome"))
             return {"ok": False, "erro": str(erro)}
 
+    def diagnostico_sistema(self):
+        """Coleta métricas locais somente em sessão administrativa."""
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        try:
+            from ..core import diagnostics
+            dados = diagnostics.coletar()
+            audit.registrar("diagnostico_sistema", texto="coleta de métricas locais",
+                            resultado="ok", detalhe=dados.get("resumo"),
+                            usuario=self._motor.perfil.get("nome"))
+            return {"ok": True, "dados": dados}
+        except Exception as erro:
+            audit.registrar("diagnostico_sistema", texto="coleta",
+                            resultado="erro", detalhe=str(erro),
+                            usuario=self._motor.perfil.get("nome"))
+            return {"ok": False, "erro": str(erro)}
+
+    def exportar_diagnostico(self):
+        """Gera relatório JSON local, sem enviar dados para a rede."""
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        try:
+            from ..core import diagnostics
+            dados = diagnostics.coletar()
+            destino = diagnostics.salvar_relatorio(dados, os.path.join(PASTA, "relatorios"))
+            audit.registrar("exportar_diagnostico", texto="relatório local",
+                            resultado="ok", detalhe=os.path.basename(destino),
+                            usuario=self._motor.perfil.get("nome"))
+            return {"ok": True, "arquivo": destino, "nome": os.path.basename(destino)}
+        except Exception as erro:
+            return {"ok": False, "erro": str(erro)}
+
     def entrar(self, senha):
         ok = identidade.liberar(senha or "")
         return {"ok": ok}

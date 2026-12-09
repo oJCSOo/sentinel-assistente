@@ -539,3 +539,48 @@ Autoprogramação não cria inteligência por si só. O Sentinel ainda depende d
 - A escala de renderização do orbe foi mantida em DPR máximo 2 para não aumentar desnecessariamente a carga gráfica; suavidade vem também de linhas arredondadas e maior amostragem dos anéis.
 - Foram adicionados testes para esses bloqueios.
 - CI da branch e CI do PR #2 passaram na primeira execução; após estes últimos ajustes, a CI deve ser executada novamente antes do teste Windows.
+
+
+---
+
+## Sessão 2026-12-09 — Alpha 2.3: Centro de Comando
+
+**Branch:** `alpha-2.3/command-center`, criada a partir da Alpha 2.1 sem alterar master ou integrar PRs anteriores.
+**Versão:** `0.2.3-alpha.1`.
+
+### Pedido do usuário
+O usuário pediu uma atualização grande e funcional para a Alpha 2.3, com mudanças realmente úteis, implementadas diretamente no repositório, e um relatório claro do que mudou.
+
+### Objetivo desta entrega
+Transformar o painel administrativo num Centro de Comando do PC, com métricas locais, alertas de gargalo e exportação de relatório, além de manter a engenharia autônoma da Alpha 2.1.
+
+### Implementado
+- Novo módulo `sentinel_app/core/diagnostics.py` usando psutil (já listado nas dependências) para coletar CPU, RAM, swap, disco do sistema, uptime, bateria quando disponível, tráfego acumulado da rede e top 5 processos por uso de RAM.
+- Não coleta argumentos de processos, arquivos pessoais, histórico de navegação ou conteúdo do usuário.
+- Alertas simples para CPU >= 90%, RAM >= 90%, disco >= 90% e swap >= 80%.
+- Exportação de relatório JSON em `~/Sentinel/relatorios`, apenas local.
+- Novos métodos administrativos `diagnostico_sistema` e `exportar_diagnostico`; ambos verificam `cfg["dono"]` e registram auditoria.
+- Painel visual de diagnóstico com medidores de CPU/RAM/disco, uptime, alertas, processos e resumo de hardware.
+- O painel inicia uma coleta ao ser aberto e permite atualizar e salvar relatório manualmente.
+- Testes automatizados para coleta, alertas e gravação JSON.
+- CI passa a executar também para branches e PRs `alpha-2.3/**`.
+- Versão atualizada para `0.2.3-alpha.1`.
+
+### Segurança e privacidade
+- Diagnóstico é somente leitura; não mata processos, não muda configurações, não faz overclock e não instala nada.
+- O acesso é limitado ao modo administrador.
+- Métricas não são enviadas para provedores externos. A exportação grava um arquivo local que o proprietário decide compartilhar ou não.
+- Os processos são identificados por nome/PID e porcentagem de RAM; nenhuma linha de comando é coletada.
+
+### Limitações conhecidas
+- GPU dedicada não é identificada nesta versão.
+- Métricas são uma fotografia do instante, não um serviço contínuo em segundo plano.
+- O teste de integração visual no Windows ainda precisa ser feito pelo usuário.
+- PR #2 da Alpha 2.1 permanece aberto e separado; nenhum merge foi executado.
+- Não houve alteração em master.
+
+
+### Correção após primeira CI
+- A primeira execução de testes encontrou um caso real de portabilidade: em Linux de CI, a variável `SystemDrive` não existe e a remoção de barras transformava a raiz `/` em caminho vazio.
+- Corrigido o fallback: usa `SystemDrive` no Windows e a raiz do sistema operacional nos demais ambientes.
+- A falha foi identificada pelos testes automatizados; não foi ocultada. A nova execução da CI precisa confirmar a correção.
