@@ -69,6 +69,33 @@
   function abrirPainelAdmin() {
     if (body.dataset.admin !== "true") return;
     $("#adminPanel").classList.remove("hidden");
+    carregarProvedor();
+  }
+
+  async function carregarProvedor() {
+    if (body.dataset.admin !== "true") return;
+    try {
+      const r = await comPrazo(pywebview.api.ia(), 6000);
+      if (r && r.provedor) $("#providerSelect").value = r.provedor;
+      $("#providerStatus").textContent = r && r.ok
+        ? "Conectável · " + (r.modelo || r.provedor)
+        : "Não configurado ou indisponível: " + ((r && (r.erro || r.motivo)) || "verifique o provedor");
+    } catch (e) {
+      $("#providerStatus").textContent = "Não foi possível consultar o provedor.";
+    }
+  }
+
+  async function aplicarProvedor() {
+    const nome = $("#providerSelect").value;
+    $("#providerStatus").textContent = "Aplicando…";
+    try {
+      const r = await comPrazo(pywebview.api.selecionar_provedor(nome), 6000);
+      if (!r || !r.ok) throw new Error((r && r.erro) || "Falha ao selecionar.");
+      toast("Provedor selecionado: " + nome + ". Reinicie a conversa para usar a nova configuração.");
+      await carregarProvedor();
+    } catch (e) {
+      $("#providerStatus").textContent = e.message;
+    }
   }
 
   async function carregarCodigo() {
@@ -421,6 +448,7 @@
     $("#send").onclick = enviar;
     $("#donoTag").onclick = abrirPainelAdmin;
     $("#adminClose").onclick = () => $("#adminPanel").classList.add("hidden");
+    $("#providerApply").onclick = aplicarProvedor;
     $("#sourceLoad").onclick = carregarCodigo;
     $("#adminExit").onclick = () => {
       $("#adminPanel").classList.add("hidden");
