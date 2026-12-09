@@ -30,6 +30,12 @@ class TestAutodesenvolvimento(unittest.TestCase):
                 with self.assertRaises(ErroAutodesenvolvimento):
                     self.agent._alvo(caminho)
 
+    def test_bloqueia_arquivos_de_seguranca(self):
+        for caminho in ("sentinel_app/ai/self_development.py", "sentinel_app/core/identity.py", "security/dono.json"):
+            with self.subTest(caminho=caminho):
+                with self.assertRaises(ErroAutodesenvolvimento):
+                    self.agent._alvo(caminho)
+
     def test_bloqueia_extensao_nao_permitida(self):
         with self.assertRaises(ErroAutodesenvolvimento):
             self.agent._alvo("scripts/rodar.bat")
