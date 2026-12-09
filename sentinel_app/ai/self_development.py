@@ -37,7 +37,7 @@ class Autodesenvolvimento:
             raise ErroAutodesenvolvimento("Links simbólicos não são permitidos.")
         return alvo
 
-    def contexto(self, limite=420_000):
+    def contexto(self, limite=14_000):
         blocos, total = [], 0
         for pasta, dirs, arquivos in os.walk(self.raiz):
             dirs[:] = sorted(d for d in dirs if d not in IGNORADOS and not d.startswith("."))
@@ -76,7 +76,10 @@ class Autodesenvolvimento:
         provedor = (cfg.get("ia") or {}).get("provedor", "ollama").lower()
         if provedor == "ollama":
             from ..ai import ollama
-            texto = ollama.gerar(cfg, prompt, sistema=sistema, max_tokens=8192)
+            cfg_local = dict(cfg)
+            cfg_local["ia"] = dict(cfg.get("ia") or {})
+            cfg_local["ia"]["num_ctx"] = 4096
+            texto = ollama.gerar(cfg_local, prompt, sistema=sistema, max_tokens=3500)
         else:
             from ..ai import cloud
             texto = "".join(cloud.gerar_stream(cfg, prompt, sistema=sistema,
