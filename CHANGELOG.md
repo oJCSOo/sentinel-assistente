@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.1-alpha.1] - 2026-12-09
+
+### Alpha 2.1 — autodesenvolvimento controlado
+- Adicionado motor que fornece ao modelo contexto do próprio código e recebe propostas estruturadas para criar ou alterar até 12 arquivos por solicitação.
+- Painel administrativo ganhou console de desenvolvimento: descrever pedido, revisar diffs e aprovar a aplicação explicitamente.
+- Alterações aprovadas recebem backup fora do repositório; arquivos são gravados atomicamente e erros de sintaxe detectados provocam reversão automática.
+- Caminhos absolutos, traversal, extensões não permitidas, pastas de dependências e arquivos de credenciais são bloqueados.
+- O agente não executa comandos arbitrários gerados pelo modelo. Execução de testes e integração de ferramentas adicionais permanecem etapas futuras.
+- Contexto ampliado do Ollama é solicitado apenas durante autodesenvolvimento; o restante das conversas mantém o limite padrão.
+- Fundo ganhou movimento ambiente lento; orbe recebeu maior densidade de amostragem e antialiasing.
+- A interface consulta eventos mais rapidamente durante streaming e reduz a frequência quando está ociosa.
+
+### Limitações conhecidas
+- A qualidade e a capacidade de gerar código dependem do modelo selecionado e do seu limite de contexto; isso não torna o Sentinel mais inteligente que o modelo que o alimenta.
+- O fluxo de autodesenvolvimento ainda é uma primeira versão: não faz pesquisa web autônoma, não instala dependências, não executa comandos livres, não cria PRs sozinho e não reinicia o programa após mudanças.
+- Teste visual no Windows ainda necessário.
+
+
 ## [0.2.0-alpha.2] - 2026-12-09
 
 ### Alpha 2.0 — primeira etapa: provedores de IA
