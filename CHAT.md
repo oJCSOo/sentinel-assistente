@@ -411,7 +411,7 @@ Petrolina, DONO e orbe aparecendo, sem pedir senha de novo.
 
 - Ollama continua como padrão. Visão/captura de tela e chamadas de ferramentas ainda seguem o caminho local legado.
 - Ainda não implementados: fallback automático, tela gráfica de chaves/provedores, pesquisa web com citações integrada ao modelo, orbe refinado, memória estruturada de contatos e agentes multi-PC.
-- Os testes ainda não foram executados/confirmados nesta sessão; o workflow foi criado, mas não apareceu execução associada ao commit inicial do workflow.
+- GitHub Actions executou `python -m unittest discover -s tests -v`: **39 testes aprovados** em Python 3.12. O job `unittest` concluiu com sucesso.
 - Nenhuma senha ou token foi registrado no histórico.
 
 ### Próximo passo exato
