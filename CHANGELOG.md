@@ -14,7 +14,7 @@
 ### Limitações desta etapa
 - Visão/captura de tela e chamadas de ferramentas ainda usam o caminho Ollama legado.
 - Não há fallback automático entre provedores nem interface gráfica de cadastro de chaves.
-- Testes automatizados do adaptador foram adicionados; execução de CI ainda pendente.
+- Testes automatizados do adaptador adicionados; GitHub Actions aprovou 39 testes (Python 3.12).
 
 
 
