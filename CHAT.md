@@ -417,3 +417,31 @@ Petrolina, DONO e orbe aparecendo, sem pedir senha de novo.
 ### Próximo passo exato
 
 PR #1 aberto para revisão. Próximo passo: validar uma chamada real com a chave do provedor escolhida (sem enviar a chave pelo chat), revisar o diff e só então integrar à `master` com aprovação explícita.
+
+
+## Sessão 2026-12-09 — Alpha 2.0 / painel administrativo
+
+**Local:** ChatGPT + GitHub (branch remota)
+**Branch:** `alpha-2/multi-provider` · **PR:** #1 (aberto; não integrado à master)
+
+### Pedido
+
+**Usuário:** Vamos ver juntos como ficam; faça todas as alterações da Alpha 2.0: multi-provedor, animações mais fluidas, modo administrador com aparência própria, visualização do código-fonte, atualização controlada do Sentinel e gerenciamento de máquina principal/agentes. Voz fica para depois.
+
+### Alterações enviadas à branch
+
+- Painel web de administrador acessível pelo selo ADMIN, com transição radial iniciada no centro da orbe.
+- Tema experimental do modo administrador: verde como cor principal e vermelho em alertas/ações destrutivas.
+- Seletor visual de provedor (Ollama, OpenAI, OpenRouter, Gemini, DeepSeek, Groq e API compatível). As chaves continuam fora do config, em variáveis de ambiente.
+- Leitor de código-fonte em modo somente leitura, limitado a uma lista explícita de arquivos e protegido pelo modo administrador.
+- Ativação do modo dono não altera mais o nome salvo no perfil.
+- A saída do modo administrador pelo painel envia o comando `dono off`.
+
+### Limitações e próximo passo
+
+- Ainda não foi executado no Windows do usuário; conferir a aparência e testar a ponte pywebview.
+- O seletor troca o provedor, mas não cadastra chaves nem implementa fallback.
+- O leitor de fonte não edita arquivos.
+- Atualização automática com prévia/testes/rollback e controle multi-máquina com pareamento seguro ainda precisam ser implementados.
+- Não implementar inferência de atributos sensíveis de terceiros; memória de contatos deve guardar fatos objetivos com origem.
+- Voz permanece adiada por falta de microfone para teste.
