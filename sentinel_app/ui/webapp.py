@@ -151,12 +151,18 @@ class Api:
 
     def ia(self):
         try:
-            from ..ai import ollama as cerebro
-            st = cerebro.status(self._motor.cfg)
-            return {"ok": bool(st.get("ok")), "modelos": st.get("modelos", [])}
+            selecionado = (self._motor.cfg.get("ia", {}).get("provedor") or "ollama").lower()
+            if selecionado == "ollama":
+                from ..ai import ollama as cerebro
+                st = cerebro.status(self._motor.cfg)
+                return {"ok": bool(st.get("ok")), "provedor": selecionado,
+                        "modelo": self._motor.cfg["ia"]["modelo_texto"], "modelos": st.get("modelos", [])}
+            from ..ai import cloud
+            st = cloud.status(self._motor.cfg)
+            return {"ok": bool(st.get("ok")), "provedor": selecionado,
+                    "modelo": st.get("modelo", ""), "erro": st.get("motivo", "")}
         except Exception as e:
             return {"ok": False, "erro": str(e)}
-
     # ------------------------------------------------------------ entrada
     def enviar(self, texto):
         self._motor.enviar(texto)
