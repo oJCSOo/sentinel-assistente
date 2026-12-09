@@ -41,7 +41,7 @@ class TestMigracao(unittest.TestCase):
         self.assertEqual(cfg["bloqueios"], ["spam"])
         for chave in ("pode_navegar", "sites_bloqueados", "programas_permitidos"):
             self.assertNotIn(chave, cfg)
-        self.assertEqual(cfg["schema_version"], 5)
+        self.assertEqual(cfg["schema_version"], 6)
         self.assertEqual(cfg["cidade"], "")
 
     def test_preserva_config_valida(self):
