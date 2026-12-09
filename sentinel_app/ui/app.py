@@ -1315,10 +1315,6 @@ class App:
             status_nuvem = cloud.status(c)
             if not status_nuvem.get("ok"):
                 return status_nuvem.get("motivo", "Configure a chave de API e reinicie o Sentinel.")
-            modo = c.get("ia", {}).get("modo_resposta", "normal")
-            if n.startswith("resposta tecnica:") or n.startswith("resposta técnica:"):
-                modo = "tecnico"
-                t = t.split(":", 1)[1].strip()
             self.q.put(("stream", ""))
             try:
                 resposta = cloud.conversar(c, t, self.perfil["nome"], self._pedaco, historico=self.conversa, lembretes=memoria.buscar(t), modo=modo)
