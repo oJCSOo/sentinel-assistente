@@ -76,6 +76,7 @@
     if (body.dataset.admin !== "true") return;
     $("#adminPanel").classList.remove("hidden");
     carregarProvedor();
+    atualizarDiagnostico();
   }
 
   async function carregarProvedor() {
@@ -162,6 +163,85 @@
       $("#selfDevStatus").textContent = "Falha: " + e.message + " Verifique se o backup foi preservado.";
     } finally {
       $("#selfDevApply").disabled = false;
+    }
+  }
+
+  function formatarBytes(valor) {
+    const n = Number(valor) || 0;
+    if (n < 1024) return n + " B";
+    const unidades = ["KB", "MB", "GB", "TB"];
+    let v = n / 1024, i = -1;
+    while (v >= 1024 && i < unidades.length - 1) { v /= 1024; i++; }
+    return v.toFixed(1) + " " + unidades[i];
+  }
+
+  function formatarTempo(segundos) {
+    const s = Math.max(0, Number(segundos) || 0);
+    const dias = Math.floor(s / 86400), horas = Math.floor((s % 86400) / 3600);
+    const minutos = Math.floor((s % 3600) / 60);
+    return dias + "d " + horas + "h " + minutos + "min";
+  }
+
+  function atualizarMedidor(id, barra, percentual, detalhe) {
+    const p = Math.max(0, Math.min(100, Number(percentual) || 0));
+    $(id).textContent = p.toFixed(1) + "%";
+    $(barra).style.width = p + "%";
+    $(barra).classList.toggle("critico", p >= 90);
+    if (detalhe) $(id + "Meta").textContent = detalhe;
+  }
+
+  function renderizarDiagnostico(d) {
+    atualizarMedidor("#diagCpu", "#diagCpuBar", d.cpu.uso_pct,
+      (d.cpu.nucleos_logicos || 0) + " threads" + (d.cpu.frequencia_mhz ? " · " + d.cpu.frequencia_mhz + " MHz" : ""));
+    atualizarMedidor("#diagRam", "#diagRamBar", d.memoria.uso_pct,
+      formatarBytes(d.memoria.usada_bytes) + " usados de " + formatarBytes(d.memoria.total_bytes));
+    atualizarMedidor("#diagDisk", "#diagDiskBar", d.disco.uso_pct,
+      formatarBytes(d.disco.livre_bytes) + " livres · " + d.disco.unidade);
+    $("#diagUptime").textContent = formatarTempo(d.tempo_ligado_segundos);
+    $("#diagUptimeMeta").textContent = d.sistema.nome + " " + d.sistema.versao + " · Python " + d.sistema.python;
+    const alertas = d.alertas || [];
+    $("#diagHealth").textContent = alertas.length ? alertas.length + " ALERTA(S)" : "SISTEMA ESTÁVEL";
+    $("#diagHealth").classList.toggle("warning", alertas.length > 0);
+    $("#diagAlerts").textContent = alertas.length
+      ? alertas.map(a => "[" + a.nivel.toUpperCase() + "] " + a.item + ": " + a.mensagem).join("\\n")
+      : "Nenhum gargalo crítico detectado nesta coleta.";
+    $("#diagProcesses").textContent = (d.processos_top_memoria || []).length
+      ? d.processos_top_memoria.map(p => p.nome + " · " + p.memoria_pct.toFixed(1) + "% RAM · PID " + p.pid).join("\\n")
+      : "Nenhum processo disponível.";
+    $("#diagHardware").textContent = "CPU: " + (d.sistema.processador || "não identificado") +
+      " · " + d.sistema.nucleos_fisicos + " núcleos físicos / " + d.sistema.nucleos_logicos +
+      " lógicos · RAM disponível: " + formatarBytes(d.memoria.disponivel_bytes) +
+      (d.bateria.disponivel ? " · Bateria: " + d.bateria.percentual + "%" + (d.bateria.carregando ? " (carregando)" : "") : "");
+    $("#diagUpdated").textContent = "Última coleta: " + new Date(d.coletado_em).toLocaleTimeString();
+  }
+
+  async function atualizarDiagnostico() {
+    if (body.dataset.admin !== "true") return;
+    $("#diagRefresh").disabled = true;
+    $("#diagUpdated").textContent = "Analisando recursos do computador…";
+    try {
+      const r = await comPrazo(pywebview.api.diagnostico_sistema(), 12000);
+      if (!r || !r.ok) throw new Error((r && r.erro) || "Falha no diagnóstico.");
+      renderizarDiagnostico(r.dados);
+    } catch (e) {
+      $("#diagUpdated").textContent = "Falha: " + e.message;
+    } finally {
+      $("#diagRefresh").disabled = false;
+    }
+  }
+
+  async function exportarDiagnostico() {
+    if (body.dataset.admin !== "true") return;
+    $("#diagExport").disabled = true;
+    try {
+      const r = await comPrazo(pywebview.api.exportar_diagnostico(), 12000);
+      if (!r || !r.ok) throw new Error((r && r.erro) || "Falha ao salvar relatório.");
+      $("#diagUpdated").textContent = "Relatório salvo em ~/Sentinel/relatorios/" + r.nome;
+      toast("Relatório de diagnóstico salvo neste PC.");
+    } catch (e) {
+      $("#diagUpdated").textContent = "Falha ao exportar: " + e.message;
+    } finally {
+      $("#diagExport").disabled = false;
     }
   }
 
@@ -502,6 +582,8 @@
     $("#adminClose").onclick = () => $("#adminPanel").classList.add("hidden");
     $("#providerApply").onclick = aplicarProvedor;
     $("#sourceLoad").onclick = carregarCodigo;
+    $("#diagRefresh").onclick = atualizarDiagnostico;
+    $("#diagExport").onclick = exportarDiagnostico;
     $("#selfDevPropose").onclick = proporAutodesenvolvimento;
     $("#selfDevApply").onclick = aplicarAutodesenvolvimento;
     $("#adminExit").onclick = () => {
