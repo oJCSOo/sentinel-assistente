@@ -1125,15 +1125,15 @@ class App:
         return None
 
     def _ativar_dono(self):
-        """Chave de dono: acesso total, sem restrições, e me chama de Jonatha."""
+        """Ativa o perfil proprietário sem sobrescrever o nome do usuário."""
         self.cfg["dono"] = True
         nucleo.salvar_config(self.cfg)
         self.perfil["dono"] = True
-        self.perfil["nome"] = "Jonatha"
         nucleo.salvar_perfil(self.perfil)
+        nome = self.perfil.get("nome") or "proprietário"
         log("modo dono ativado pela chave")
-        return ("Acesso total liberado, Jonatha. Você é o dono: executo sem pedir "
-                "permissão e ignoro seus bloqueios. Para voltar às regras, diga 'dono off'.")
+        return (f"Modo administrador ativado, {nome}. O painel de administrador "
+                "está disponível no selo ADMIN. Para sair, diga 'dono off'.")
 
     def _desativar_dono(self):
         self.cfg["dono"] = False
