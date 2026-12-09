@@ -293,7 +293,8 @@
         info.append(nome, detalhe);
         const acao = document.createElement("button");
         acao.className = "optimizerClose";
-        acao.textContent = "Encerrar";\n        acao.dataset.process = p.processo;
+        acao.textContent = "Encerrar";
+        acao.dataset.process = p.processo;
         acao.onclick = () => encerrarAppOpcional(p, linha, acao);
         linha.append(selecionar, info, acao);
         area.appendChild(linha);
