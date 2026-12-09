@@ -85,7 +85,7 @@ body[data-view="conversa"] #orb { opacity: 0.10; transform: scale(0.92); }
 .tag {
   font: 9px var(--mono); letter-spacing: 0.2em; color: #041016;
   background: linear-gradient(120deg, #45e2ff, #7f9dff);
-  padding: 4px 8px; border-radius: 6px;
+  padding: 4px 8px; border-radius: 6px; border: 0; cursor: pointer;
 }
 .hidden { display: none !important; }
 .clock { font: 13px var(--mono); color: #b9d3e6; letter-spacing: 0.08em; }
