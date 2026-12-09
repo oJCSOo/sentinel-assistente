@@ -584,3 +584,46 @@ Transformar o painel administrativo num Centro de Comando do PC, com métricas l
 - A primeira execução de testes encontrou um caso real de portabilidade: em Linux de CI, a variável `SystemDrive` não existe e a remoção de barras transformava a raiz `/` em caminho vazio.
 - Corrigido o fallback: usa `SystemDrive` no Windows e a raiz do sistema operacional nos demais ambientes.
 - A falha foi identificada pelos testes automatizados; não foi ocultada. A nova execução da CI precisa confirmar a correção.
+
+
+---
+
+## Sessão 2026-12-09 — Alpha 2.4: evolução final da primeira etapa
+
+**Branch:** `alpha-2.4/final-evolution`, criada a partir da Alpha 2.3.
+**Versão:** `0.2.4-alpha.1`.
+**Objetivo:** encerrar a primeira etapa do Sentinel com foco em rapidez percebida, autodesenvolvimento, interface amigável e otimização assistida do PC.
+
+### Pedido do usuário
+O usuário relatou lentidão nas respostas e na criação de funcionalidades pela autoprogramação. Pediu uma atualização grande, nova interface, respostas mais rápidas e um otimizador capaz de encerrar aplicativos inúteis. Após esta etapa, o usuário pretende dizer "encerrado" para finalizar o registro no Git e encerrar a fase.
+
+### Implementado
+- Interface Alpha 2.4 com nova hierarquia visual, tom mais amigável, composer/chat refinados, painel administrativo responsivo e adaptação para telas menores.
+- Streaming dos adaptadores Ollama e cloud alterado para `iter_lines(chunk_size=1)`, reduzindo buffering do cliente HTTP e acelerando a exibição dos fragmentos recebidos.
+- Autodesenvolvimento agora usa tarefas em segundo plano com `autodesenvolvimento_iniciar` e `autodesenvolvimento_status`; a interface consulta o estado e exibe a etapa/progresso sem ficar bloqueada na chamada longa.
+- Contexto do autodesenvolvimento seleciona arquivos por relevância dos nomes/caminhos e arquivos centrais, em vez de simplesmente enviar os primeiros 14 mil caracteres encontrados na varredura.
+- Limites ajustados para 8 arquivos, 420 mil caracteres totais e saída limitada a 2.600 tokens no Ollama / 5.200 na nuvem.
+- Novo `sentinel_app/core/system_optimizer.py`: allowlist de aplicativos opcionais; lista PID, nome e RAM; revalida nome/PID antes de encerrar; termina normalmente com `terminate()` e espera até 2 segundos; não força encerramento.
+- Painel do administrador oferece análise de aplicativos e encerramento individual ou em lote, após confirmação explícita.
+- Auditoria registra ações de encerramento.
+- Testes unitários do otimizador cobrem allowlist, bloqueio de processo do sistema, nome divergente e encerramento gracioso.
+- Atualizado `CHANGELOG.md`, versão e workflow para Alpha 2.4.
+
+### Segurança do otimizador
+- Permitidos apenas: Discord, Spotify, Steam, Epic Games Launcher, Battle.net, Teams, WhatsApp e Telegram.
+- Processos e serviços críticos do Windows, Sentinel, Python, drivers, antivírus e apps fora da lista não podem ser encerrados por este módulo.
+- O usuário seleciona cada processo; um diálogo confirma a ação antes de encerrar.
+- Se o app não encerrar normalmente em dois segundos, Sentinel desiste. Não usa `kill()`.
+- Pode interromper downloads, chamadas ou trabalho não salvo; a UI avisa antes.
+
+### Ganhos de desempenho e limitações
+- `chunk_size=1` reduz a espera causada pelo buffering de rede/cliente antes de mostrar tokens; não acelera a inferência do modelo.
+- A tarefa assíncrona mantém a interface responsiva e fornece status; o tempo total de geração ainda depende do provedor, modelo, contexto e hardware.
+- Contexto seletivo reduz tokens irrelevantes e aumenta a chance de incluir os arquivos relevantes, mas não garante que qualquer modelo gere código correto.
+- A saída de código foi reduzida para limitar latência; pedidos muito grandes devem ser divididos em etapas menores.
+- Nenhuma integração remota, auto-instalação de dependências, execução livre de shell ou auto-merge Git foi adicionada.
+
+### Próximos passos antes de encerrar
+1. Aguardar CI da branch Alpha 2.4 e corrigir todas as falhas.
+2. O usuário atualizar no Windows e testar UI, streaming, autodesenvolvimento e otimizador.
+3. Só após a palavra "encerrado", consolidar o resumo final no Git/PR e concluir esta etapa.
