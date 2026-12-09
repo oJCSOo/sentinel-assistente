@@ -1,5 +1,12 @@
 # Changelog
 
+## Atualização de metodologia — 2026-12-09
+- Personalidade centralizada em `sentinel_app/ai/persona.py` e compartilhada pelos provedores local (Ollama) e em nuvem.
+- O Sentinel agora prioriza os objetivos do proprietário, recomenda caminhos eficazes e evita sermões/julgamentos desnecessários; mantém precisão factual, distingue lei de opinião e explica riscos sem generalizações.
+- Mantidos limites contra facilitação de abuso de menores, violência, fraude, invasão, roubo de credenciais e dano deliberado. Autoridade administrativa do dono não é apresentada como poder de remover limites externos ao aplicativo.
+- Adicionados testes automatizados para a metodologia e suas salvaguardas.
+
+
 ## [0.2.4-alpha.1] - 2026-12-09
 
 ### Alpha 2.4 — evolução final da primeira etapa
