@@ -5,7 +5,7 @@ import difflib, json, os, re, shutil, subprocess, time, uuid
 EXTENSOES = {".py", ".js", ".css", ".html", ".md", ".json", ".toml", ".yml", ".yaml"}
 IGNORADOS = {".git", ".venv", "venv", "__pycache__", "node_modules", "dist", "build"}
 ARQUIVOS_PROTEGIDOS = {"sentinel_app/ai/self_development.py", "sentinel_app/core/identity.py", "sentinel_app/core/permissions.py"}
-LIMITE_ARQUIVO, LIMITE_TOTAL, LIMITE_ARQUIVOS = 180_000, 650_000, 12
+LIMITE_ARQUIVO, LIMITE_TOTAL, LIMITE_ARQUIVOS = 150_000, 420_000, 8
 
 
 class ErroAutodesenvolvimento(ValueError):
@@ -40,30 +40,55 @@ class Autodesenvolvimento:
             raise ErroAutodesenvolvimento("Links simbólicos não são permitidos.")
         return alvo
 
-    def contexto(self, limite=14_000):
-        blocos, total = [], 0
+    def contexto(self, pedido="", limite=18_000):
+        """Monta contexto seletivo por relevância em vez de varrer texto aleatório."""
+        tokens = {x.lower() for x in re.findall(r"[a-zA-Z_]{3,}", pedido)}
+        candidatos = []
+        fixos = {
+            "sentinel.py", "run.py", "requirements.txt", "pyproject.toml",
+            "sentinel_app/core/paths.py", "sentinel_app/ui/webapp.py",
+            "sentinel_app/ui/app.py", "sentinel_app/ai/provider.py",
+            "sentinel_app/ai/ollama.py", "sentinel_app/ai/cloud.py",
+        }
         for pasta, dirs, arquivos in os.walk(self.raiz):
-            dirs[:] = sorted(d for d in dirs if d not in IGNORADOS and not d.startswith("."))
-            for nome in sorted(arquivos):
-                if os.path.splitext(nome)[1].lower() not in EXTENSOES:
+            dirs[:] = sorted(d for d in dirs if d.lower() not in IGNORADOS
+                             and not d.startswith("."))
+            for nome in arquivos:
+                ext = os.path.splitext(nome)[1].lower()
+                if ext not in EXTENSOES:
                     continue
-                if nome.lower() in (".env", "secrets.json", "credentials.json") or nome.lower().endswith((".key", ".pem")):
+                relativo = os.path.relpath(os.path.join(pasta, nome), self.raiz).replace(os.sep, "/")
+                low = relativo.lower()
+                if nome.lower() in (".env", "secrets.json", "credentials.json") or low.endswith((".key", ".pem", ".p12")):
                     continue
-                caminho = os.path.join(pasta, nome)
-                relativo = os.path.relpath(caminho, self.raiz).replace(os.sep, "/")
-                try:
-                    with open(caminho, "r", encoding="utf-8") as f:
-                        conteudo = f.read(min(LIMITE_ARQUIVO, limite - total + 1))
-                except (OSError, UnicodeError):
-                    continue
-                bloco = "\n### " + relativo + "\n" + conteudo
-                if total + len(bloco) > limite:
-                    return "".join(blocos)
-                blocos.append(bloco)
-                total += len(bloco)
+                partes = set(re.findall(r"[a-zA-Z_]{3,}", low))
+                score = len(tokens & partes) * 5
+                if relativo in fixos:
+                    score += 20
+                if "/tests/" in "/" + low or low.startswith("tests/"):
+                    score += 2
+                if ext == ".md":
+                    score -= 3
+                candidatos.append((score, relativo))
+        candidatos.sort(key=lambda x: (-x[0], x[1]))
+        blocos, total = [], 0
+        for _, relativo in candidatos:
+            caminho = os.path.join(self.raiz, *relativo.split("/"))
+            try:
+                with open(caminho, "r", encoding="utf-8") as f:
+                    conteudo = f.read(min(16_000, limite - total + 1))
+            except (OSError, UnicodeError):
+                continue
+            bloco = "\\n### " + relativo + "\\n" + conteudo
+            if total + len(bloco) > limite:
+                continue
+            blocos.append(bloco)
+            total += len(bloco)
+            if total >= limite - 1200:
+                break
         return "".join(blocos)
 
-    def propor(self, pedido, cfg):
+    def propor(self, pedido, cfg, progresso=None):
         pedido = (pedido or "").strip()
         if not pedido or len(pedido) > 3000:
             raise ErroAutodesenvolvimento("Descreva a mudança em até 3.000 caracteres.")
@@ -86,8 +111,8 @@ class Autodesenvolvimento:
         else:
             from ..ai import cloud
             texto = "".join(cloud.gerar_stream(cfg, prompt, sistema=sistema,
-                                                max_tokens=8192, temperatura=0.15))
-        fence = chr(96) * 3
+                                                max_tokens=5200, temperatura=0.15))
+        informar("validacao", "Verificando a estrutura do plano e os caminhos…")\n        fence = chr(96) * 3
         texto = texto.strip().replace(fence + "json", "").replace(fence, "").strip()
         try:
             plano = json.loads(texto)
