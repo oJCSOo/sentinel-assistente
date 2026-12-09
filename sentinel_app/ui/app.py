@@ -1332,8 +1332,8 @@ class App:
             try:
                 lembretes = memoria.buscar(t)
                 resposta = cerebro.conversar(c, t, self.perfil["nome"], self._pedaco,
-                                             max_tokens=300, historico=self.conversa,
-                                             lembretes=lembretes)
+                                             max_tokens=1200 if modo == "tecnico" else 300, historico=self.conversa,
+                                             lembretes=lembretes, modo=modo)
                 if resposta:
                     self.conversa = (self.conversa
                                      + [{"role": "user", "content": t},
