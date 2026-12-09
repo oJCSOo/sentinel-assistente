@@ -92,12 +92,9 @@ Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria e
   padrão. Comandos `provedor <nome>`, `modo tecnico|normal` e prefixo
   `resposta técnica:`. Chaves lidas por variáveis de ambiente, não gravadas no
   config. CI do GitHub Actions: 39 testes aprovados (Python 3.12).
-  Limitações: visão e chamadas de ferramentas seguem no Ollama; sem fallback
-  automático e sem tela gráfica de cadastro de chaves. Voz fica para depois.
-- Próximas prioridades do Alpha 2.0: seleção/diagnóstico visual de provedor,
-  fallback controlado, modo técnico mais completo, pesquisa web integrada com
-  fontes, animação mais fluida do orbe e fluxo de atualização do próprio app com
-  diff/testes/aprovação/rollback.
+  Limitações: visão e chamadas de ferramentas seguem no Ollama; sem fallback automático. O seletor visual troca o provedor, mas as chaves continuam em variáveis de ambiente. O leitor de código é somente leitura; atualização automática e gerenciamento multi-máquina ainda não foram implementados. Voz fica para depois.
+- Implementado nesta rodada (aguardando teste visual no Windows): painel de administrador com expansão radial a partir do centro da orbe, paleta experimental verde/vermelha, seletor visual de provedor e leitor de código-fonte somente leitura com lista permitida. Ativar o modo dono não sobrescreve o nome salvo no perfil.
+- Próximas prioridades do Alpha 2.0: validar a UI no Windows; cadastrar credenciais com armazenamento seguro; fallback controlado; pesquisa web com fontes; atualização do app com prévia/diff/testes/aprovação/rollback; memória factual de contatos; agente por PC, pareamento criptografado e painel da máquina-mestre.
 - Multi-máquina: arquitetura pretendida com um agente por PC, dispositivo mestre,
   pareamento autenticado, canal criptografado, revogação e auditoria; sem acesso
   remoto invisível ou irrestrito por padrão.
