@@ -133,6 +133,8 @@ class Api:
         raiz = os.path.abspath(os.path.join(AQUI, "..", ".."))
         self._autodesenvolvimento = Autodesenvolvimento(
             raiz, os.path.join(PASTA, "backups", "autodesenvolvimento"))
+        self._dev_jobs = {}
+        self._dev_jobs_lock = threading.Lock()
 
     # ------------------------------------------------------------- estado
     def estado(self):
