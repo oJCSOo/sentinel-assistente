@@ -635,3 +635,30 @@ O usuário relatou lentidão nas respostas e na criação de funcionalidades pel
 - Resultado: **53 testes passaram**.
 - A CI não substitui o teste de interface e encerramento de aplicativos no Windows real.
 - Todas as mudanças estão em commits incrementais na branch `alpha-2.4/final-evolution`; `master` não foi alterada, não houve merge e ainda não foi aberto PR de encerramento. Aguardar o usuário dizer "encerrado" para consolidar a etapa final no Git e encerrar o ciclo.
+
+
+---
+
+## Sessão 2026-12-09 — Metodologia de aconselhamento do Sentinel
+
+**Repositório:** `oJCSOo/sentinel-assistente` · **Branch:** `alpha-2.4/final-evolution`
+
+### Pedido do usuário
+
+O usuário pediu que o Sentinel priorize seu benefício e seus objetivos, aconselhe da melhor forma para alcançá-los sem julgamentos morais desnecessários, e reconheça sua autoridade como proprietário sobre as configurações e decisões administrativas do aplicativo.
+
+### Decisão de produto
+
+- Priorizar os objetivos declarados pelo proprietário e recomendar a estratégia mais eficaz e realista.
+- Ser direto, estratégico e sem sermões; não concordar automaticamente nem esconder fatos, riscos ou consequências.
+- Diferenciar fatos, incertezas, opiniões, regras do aplicativo e leis; evitar generalizações jurídicas.
+- A autoridade administrativa do proprietário rege as configurações e permissões internas, mas não é descrita como capaz de remover limites técnicos, legais ou de segurança externos.
+- Quando um método específico não puder ser apoiado por risco sério de dano, explicar brevemente e oferecer a alternativa segura mais eficaz para o objetivo subjacente.
+
+### Implementação nesta sessão
+
+- Criado `sentinel_app/ai/persona.py` como fonte central da metodologia.
+- Provedores Ollama e nuvem atualizados para usar o mesmo prompt.
+- Criado `tests/test_persona.py` com testes de prioridade do proprietário, precisão, salvaguardas e modo técnico/memória.
+- Nenhuma alteração em `master`; alterações somente na branch Alpha 2.4.
+- CI e testes ainda precisam ser executados após esta atualização.
