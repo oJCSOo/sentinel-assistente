@@ -693,7 +693,8 @@
     $("#adminClose").onclick = () => $("#adminPanel").classList.add("hidden");
     $("#providerApply").onclick = aplicarProvedor;
     $("#sourceLoad").onclick = carregarCodigo;
-    $("#optimizerScan").onclick = atualizarOtimizador;\n    $("#optimizerCloseSelected").onclick = encerrarSelecionados;\n    $("#diagRefresh").onclick = atualizarDiagnostico;
+    $("#optimizerScan").onclick = atualizarOtimizador;
+    $("#optimizerCloseSelected").onclick = encerrarSelecionados;\n    $("#diagRefresh").onclick = atualizarDiagnostico;
     $("#diagExport").onclick = exportarDiagnostico;
     $("#selfDevPropose").onclick = proporAutodesenvolvimento;
     $("#selfDevApply").onclick = aplicarAutodesenvolvimento;
