@@ -11,10 +11,17 @@
 - Diagnóstico `ia` e endpoint da interface mostram o provedor selecionado.
 - Configuração migrada para schema v6.
 
+### Interface administrativa
+- Painel administrativo com animação radial iniciada no centro da orbe e paleta experimental verde/vermelha.
+- Seletor visual de provedor, mantendo as chaves fora do arquivo de configuração.
+- Leitor de código-fonte somente leitura, restrito a arquivos permitidos e ao modo administrador.
+- Corrigido: ativar o modo dono não substitui o nome já salvo no perfil.
+
 ### Limitações desta etapa
 - Visão/captura de tela e chamadas de ferramentas ainda usam o caminho Ollama legado.
-- Não há fallback automático entre provedores nem interface gráfica de cadastro de chaves.
-- Testes automatizados do adaptador adicionados; GitHub Actions aprovou 39 testes (Python 3.12).
+- Não há fallback automático nem cadastro de chaves na interface; as chaves seguem em variáveis de ambiente.
+- Atualização automática e gerenciamento multi-máquina ainda não foram implementados.
+- GitHub Actions aprovou os testes unitários anteriores; esta rodada acrescenta verificações de sintaxe Python e JavaScript.
 
 
 
