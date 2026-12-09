@@ -146,21 +146,8 @@ def conversar(cfg, texto, nome, ao_pedaco, historico=None, lembretes=None,
     import datetime
     ia = cfg.get("ia") or {}
     hoje = datetime.date.today().strftime("%d/%m/%Y")
-    sistema = (
-        f"Você é o Sentinel, assistente pessoal de {nome or 'o usuário'}. Hoje é {hoje}. "
-        "Responda em português brasileiro, com naturalidade, clareza e precisão. "
-        "Não invente fatos; quando depender de informação atual, deixe isso claro."
-    )
-    if modo == "tecnico":
-        sistema += (
-            " O usuário ativou o modo de resposta técnica: explique com profundidade, "
-            "organize por tópicos quando útil, apresente causas, decisões, exemplos práticos, "
-            "comandos e consequências. Não omita etapas importantes nem simplifique em excesso."
-        )
-    else:
-        sistema += " Seja direto em perguntas simples e desenvolva quando o assunto exigir."
-    if lembretes:
-        sistema += "\nContexto anterior relevante (use apenas quando pertinente):\n" + "\n".join(lembretes)
+    from .persona import montar_prompt
+    sistema = montar_prompt(nome, hoje, modo=modo, lembretes=lembretes)
     limite = max_tokens or (1200 if modo == "tecnico" else 500)
     partes = []
     for pedaco in gerar_stream(cfg, texto, sistema, historico, limite):
