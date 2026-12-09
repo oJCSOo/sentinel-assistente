@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.0-alpha.2] - 2026-12-09
+
+### Alpha 2.0 — primeira etapa: provedores de IA
+- Adicionado adaptador de streaming para OpenAI, OpenRouter, Gemini, DeepSeek,
+  Groq e endpoints compatíveis com Chat Completions.
+- Ollama permanece como provedor padrão; seleção pelo comando `provedor <nome>`.
+- Chaves de API lidas de variáveis de ambiente, sem persistir segredos no config.
+- Adicionados modo de resposta técnico persistente e prefixo técnico por pergunta.
+- Diagnóstico `ia` e endpoint da interface mostram o provedor selecionado.
+- Configuração migrada para schema v6.
+
+### Limitações desta etapa
+- Visão/captura de tela e chamadas de ferramentas ainda usam o caminho Ollama legado.
+- Não há fallback automático entre provedores nem interface gráfica de cadastro de chaves.
+- Testes automatizados do adaptador foram adicionados; execução de CI ainda pendente.
+
+
+
 Todas as mudanças relevantes do Sentinel. Formato baseado em Keep a Changelog.
 
 ## [0.2.0-alpha.1] - 2026-12-09
