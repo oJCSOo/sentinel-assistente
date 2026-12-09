@@ -28,7 +28,7 @@
     <div class="drag pywebview-drag-region"></div>
     <div class="topRight">
       <span id="iaTxt" class="ia"><i class="dot"></i> LOCAL</span>
-      <span id="donoTag" class="tag hidden">DONO</span>
+      <button id="donoTag" class="tag hidden" type="button" title="Abrir painel exclusivo do administrador">PAINEL ADMIN</button>
       <span id="clock" class="clock">--:--</span>
       <button id="btnMin" class="win" title="Minimizar">&#8211;</button>
       <button id="btnClose" class="win" title="Fechar">&#215;</button>
@@ -141,6 +141,23 @@
         <p>O fluxo de atualização com prévia, testes e reversão e o painel da máquina-mestre serão conectados nas próximas etapas. Ainda não há acesso remoto ativo.</p>
       </article>
     </div>
+  <section id="selfDevCard" class="selfDevCard">
+    <div class="selfDevHead">
+      <div>
+        <span class="adminLabel">ENGENHARIA AUTÔNOMA</span>
+        <h3>Desenvolver o próprio Sentinel</h3>
+        <p>Descreva uma função nova ou uma melhoria. A IA analisa o projeto e prepara uma proposta; nada é alterado até você aprovar.</p>
+      </div>
+      <span class="selfDevState">PROPOSTA + BACKUP + VALIDAÇÃO</span>
+    </div>
+    <textarea id="selfDevRequest" rows="3" maxlength="3000" placeholder="Ex.: Crie um widget de calendário com eventos e uma visualização mensal integrada à interface."></textarea>
+    <div class="selfDevActions">
+      <button id="selfDevPropose" class="adminAction">Analisar e criar proposta</button>
+      <button id="selfDevApply" class="adminAction hidden">Aprovar e aplicar alterações</button>
+    </div>
+    <p id="selfDevStatus" class="providerStatus">Aguardando uma solicitação.</p>
+    <pre id="selfDevPreview" class="selfDevPreview hidden"></pre>
+  </section>
     <div id="sourceViewer" class="sourceViewer hidden">
       <div class="sourceTitle"><span id="sourceName">Código-fonte</span><span>LEITURA</span></div>
       <pre id="sourceText">Selecione um arquivo e clique em “Abrir código”.</pre>
