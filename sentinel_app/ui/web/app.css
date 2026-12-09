@@ -730,3 +730,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important; }
 }
+
+.optimizerCheck { width:16px;height:16px;accent-color:#75d9ff;flex:0 0 auto;cursor:pointer; }
+.optimizerRow { grid-template-columns:auto 1fr auto; }
+#optimizerCloseSelected:disabled { opacity:.42;cursor:not-allowed;transform:none; }
