@@ -531,3 +531,11 @@ Autoprogramação não cria inteligência por si só. O Sentinel ainda depende d
 3. Testar no Windows: painel exclusivo, solicitação simples de alteração, prévia, aprovação, backup e reversão.
 4. Evoluir o agente para ferramentas de leitura/pesquisa/testes com permissões graduais e auditoria.
 5. Manter esta branch separada; não fazer merge na `master` sem aprovação explícita do usuário.
+
+
+### Revisão de segurança e desempenho — continuação da mesma sessão
+
+- O motor de autodesenvolvimento agora bloqueia a alteração automática do próprio motor, dos módulos de identidade/permissões e da pasta `security/`; esses componentes exigem manutenção manual revisada.
+- A escala de renderização do orbe foi mantida em DPR máximo 2 para não aumentar desnecessariamente a carga gráfica; suavidade vem também de linhas arredondadas e maior amostragem dos anéis.
+- Foram adicionados testes para esses bloqueios.
+- CI da branch e CI do PR #2 passaram na primeira execução; após estes últimos ajustes, a CI deve ser executada novamente antes do teste Windows.
