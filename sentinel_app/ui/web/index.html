@@ -83,6 +83,51 @@
   </div>
 
   <button id="irOrbe" title="Voltar ao orbe">&#9711;</button>
+
+  <div id="adminPulse" aria-hidden="true"></div>
+  <section id="adminPanel" class="adminPanel hidden" aria-label="Painel de administrador">
+    <div class="adminHead">
+      <div>
+        <div class="adminEyebrow">SENTINEL / CONTROLE DO SISTEMA</div>
+        <h2>Modo administrador</h2>
+        <p>Área do proprietário. Ações sensíveis continuam registradas.</p>
+      </div>
+      <button id="adminClose" class="adminClose" title="Fechar painel">×</button>
+    </div>
+    <div class="adminGrid">
+      <article class="adminCard adminCardWide">
+        <span class="adminLabel">ACESSO</span>
+        <strong id="adminStatus">Administrador ativo</strong>
+        <p>O modo proprietário está habilitado neste computador.</p>
+        <button id="adminExit" class="adminDanger">Desativar modo administrador</button>
+      </article>
+      <article class="adminCard">
+        <span class="adminLabel">CÓDIGO-FONTE</span>
+        <strong>Inspecionar Sentinel</strong>
+        <p>Visualize arquivos centrais do projeto em modo somente leitura.</p>
+        <div class="sourceControls">
+          <select id="sourceSelect" aria-label="Arquivo do código-fonte">
+            <option value="sentinel.py">sentinel.py</option>
+            <option value="sentinel_app/ui/webapp.py">Interface Python</option>
+            <option value="sentinel_app/ui/web/app.js">Interface JavaScript</option>
+            <option value="sentinel_app/ui/web/app.css">Estilos CSS</option>
+            <option value="sentinel_app/ai/cloud.py">Provedores de IA</option>
+            <option value="sentinel_app/core/config.py">Configuração</option>
+          </select>
+          <button id="sourceLoad" class="adminAction">Abrir código</button>
+        </div>
+      </article>
+      <article class="adminCard">
+        <span class="adminLabel">PRÓXIMOS MÓDULOS</span>
+        <strong>Atualizações e dispositivos</strong>
+        <p>O fluxo de atualização com prévia, testes e reversão e o painel da máquina-mestre serão conectados nas próximas etapas. Ainda não há acesso remoto ativo.</p>
+      </article>
+    </div>
+    <div id="sourceViewer" class="sourceViewer hidden">
+      <div class="sourceTitle"><span id="sourceName">Código-fonte</span><span>LEITURA</span></div>
+      <pre id="sourceText">Selecione um arquivo e clique em “Abrir código”.</pre>
+    </div>
+  </section>
   <div id="toast"></div>
 
 <script src="orb.js"></script>
