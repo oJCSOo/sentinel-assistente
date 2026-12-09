@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.2.4-alpha.1] - 2026-12-09
+
+### Alpha 2.4 — evolução final da primeira etapa
+- Nova experiência visual do Sentinel: hierarquia mais limpa, textos amigáveis, chat em cartões legíveis, compositor arredondado, painel administrativo em gaveta responsiva e ajustes para telas menores.
+- Streaming de Ollama e provedores compatíveis agora lê eventos SSE com chunk_size=1 para reduzir buffering e exibir os primeiros fragmentos assim que chegam.
+- Autodesenvolvimento agora roda em tarefa de segundo plano, com status consultável e progresso visível na interface; a UI não fica bloqueada esperando a chamada longa.
+- Contexto de código passou a ser selecionado por relevância de caminhos/nomes e arquivos centrais, em vez de enviar os primeiros arquivos encontrados aleatoriamente.
+- Limites do plano ajustados para até 8 arquivos; geração local/nuvem tem teto de saída menor para reduzir latência e propostas excessivamente grandes.
+- Novo otimizador administrativo: lista apenas processos de aplicativos opcionais conhecidos (Discord, Spotify, Steam, Epic Games Launcher, Battle.net, Teams, WhatsApp e Telegram).
+- Pode encerrar aplicativos individualmente ou em lote após confirmação explícita; usa terminate/wait normal, nunca força kill e não toca em processos/serviços críticos do Windows.
+- Novos testes cobrem allowlist, bloqueio de processos protegidos, verificação de identidade do processo e encerramento gracioso.
+- Versão atualizada para 0.2.4-alpha.1.
+
+### Limites honestos
+- Streaming mais rápido melhora a chegada dos fragmentos na tela, não a velocidade de inferência do modelo.
+- O autodesenvolvimento ainda depende da velocidade/capacidade do provedor escolhido; modelos locais pequenos podem continuar lentos ou produzir código limitado.
+- Otimização não faz overclock, não desativa serviços, não mexe no registro, não encerra navegadores ou programas fora da allowlist.
+- Nenhum processo é encerrado silenciosamente. A seleção e confirmação do proprietário são obrigatórias.
+- Teste visual e operacional no Windows permanece pendente até o usuário atualizar a branch.
+
+
 ## [0.2.3-alpha.1] - 2026-12-09
 
 ### Alpha 2.3 — Centro de Comando
