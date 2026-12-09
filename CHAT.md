@@ -627,3 +627,11 @@ O usuário relatou lentidão nas respostas e na criação de funcionalidades pel
 1. Aguardar CI da branch Alpha 2.4 e corrigir todas as falhas.
 2. O usuário atualizar no Windows e testar UI, streaming, autodesenvolvimento e otimizador.
 3. Só após a palavra "encerrado", consolidar o resumo final no Git/PR e concluir esta etapa.
+
+
+### Validação automatizada da Alpha 2.4
+- Primeiras execuções de CI encontraram erros de sintaxe em listeners JavaScript adicionados ao painel; os erros foram corrigidos antes de prosseguir.
+- Execução final da CI no commit `95d58f5`: instalação de dependências, `compileall`, `node --check` para `app.js` e `orb.js`, e todos os testes unitários concluídos com sucesso.
+- Resultado: **53 testes passaram**.
+- A CI não substitui o teste de interface e encerramento de aplicativos no Windows real.
+- Todas as mudanças estão em commits incrementais na branch `alpha-2.4/final-evolution`; `master` não foi alterada, não houve merge e ainda não foi aberto PR de encerramento. Aguardar o usuário dizer "encerrado" para consolidar a etapa final no Git e encerrar o ciclo.
