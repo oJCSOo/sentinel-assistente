@@ -2,7 +2,7 @@
 """Ponto de entrada do Sentinel: argumentos, instância única e inicialização."""
 import sys
 
-from .core import APP, VERSAO, carregar_config, carregar_perfil, log
+from .core import APP, VERSAO, carregar_config, carregar_perfil, salvar_config, salvar_perfil, log
 from .platform import windows as sistema
 from .ui.app import App
 
@@ -25,6 +25,14 @@ def main():
     except Exception:
         pass
     cfg, perfil = carregar_config(), carregar_perfil()
+    # O modo administrador é temporário: nunca deve sobreviver ao encerramento.
+    if cfg.get("dono"):
+        cfg["dono"] = False
+        salvar_config(cfg)
+        log("modo administrador encerrado na inicialização; nova chave necessária")
+    if perfil.get("dono"):
+        perfil["dono"] = False
+        salvar_perfil(perfil)
     sock = sistema.instancia_unica()
     if sock is None:
         return
