@@ -14,7 +14,7 @@ import webbrowser
 import webview
 
 from ..core import (APP, VERSAO, audit, carregar_config, carregar_perfil,
-                    contexto, identidade, log, memoria, norm)
+                    contexto, identidade, log, memoria, norm, PASTA)
 from .app import App
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -128,6 +128,10 @@ class Api:
     def __init__(self, motor):
         self._motor = motor
         self._janela = None
+        from ..ai.self_development import Autodesenvolvimento
+        raiz = os.path.abspath(os.path.join(AQUI, "..", ".."))
+        self._autodesenvolvimento = Autodesenvolvimento(
+            raiz, os.path.join(PASTA, "backups", "autodesenvolvimento"))
 
     # ------------------------------------------------------------- estado
     def estado(self):
@@ -216,6 +220,31 @@ class Api:
                 conteudo = arquivo.read(300000)
             return {"ok": True, "conteudo": conteudo}
         except OSError as erro:
+            return {"ok": False, "erro": str(erro)}
+
+    def autodesenvolvimento_propor(self, pedido):
+        """Gera uma proposta de código; não altera arquivos."""
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        try:
+            return self._autodesenvolvimento.propor(pedido, self._motor.cfg)
+        except Exception as erro:
+            log(f"autodesenvolvimento: proposta falhou: {erro!r}")
+            return {"ok": False, "erro": str(erro)}
+
+    def autodesenvolvimento_aplicar(self, identificador):
+        """Aplica somente um plano pendente após confirmação explícita na interface."""
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        try:
+            resultado = self._autodesenvolvimento.aplicar(identificador)
+            audit.registrar("autodesenvolvimento", texto=", ".join(resultado["arquivos"]),
+                            resultado="ok", detalhe=resultado.get("resumo"),
+                            usuario=self._motor.perfil.get("nome"))
+            return resultado
+        except Exception as erro:
+            audit.registrar("autodesenvolvimento", texto="aplicar plano", resultado="erro",
+                            detalhe=str(erro), usuario=self._motor.perfil.get("nome"))
             return {"ok": False, "erro": str(erro)}
 
     def entrar(self, senha):
