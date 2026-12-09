@@ -1577,17 +1577,25 @@ class App:
 
     def cmd_ia(self):
         c = self.cfg
+        selecionado = (c.get("ia", {}).get("provedor") or "ollama").lower()
+        if selecionado != "ollama":
+            from ..ai import cloud
+            st = cloud.status(c)
+            if not st.get("ok"):
+                return "Provedor: " + selecionado.upper() + " · INDISPONÍVEL\\n" + st.get("motivo", "Configuração incompleta")
+            return ("Provedor: " + selecionado.upper() + " · ATIVO\\nModelo: " + st["modelo"] +
+                    "\\nChave: variável de ambiente " + st["chave_env"] +
+                    "\\nModo de resposta: " + c["ia"].get("modo_resposta", "normal"))
         st = cerebro.status(c, True)
         if not st["ok"]:
-            return ("Ollama: DESLIGADO (" + st.get("motivo", "") + ").\nPra ligar (opcional, tudo offline):\n"
-                    "  1) Instale o Ollama: ollama.com\n"
-                    f"  2) No terminal: ollama pull {c['ia']['modelo_texto']}   (conversa/resumos)\n"
-                    f"  3) No terminal: ollama pull {c['ia']['modelo_visao']}   (observar tela)\n"
-                    "Troque os modelos com: modelo texto <nome>  /  modelo visao <nome>")
-        return (f"Ollama: ATIVO. Modelos instalados: {', '.join(st['modelos']) or 'nenhum'}.\n"
-                f"Texto: {c['ia']['modelo_texto']} {'OK' if cerebro.tem_modelo(c, c['ia']['modelo_texto']) else '(não instalado)'}\n"
-                f"Visão: {c['ia']['modelo_visao']} {'OK' if cerebro.tem_modelo(c, c['ia']['modelo_visao']) else '(não instalado)'}")
-
+            return ("Ollama: DESLIGADO (" + st.get("motivo", "") + ").\\nPra ligar (opcional, tudo offline):\\n"
+                    "  1) Instale o Ollama: ollama.com\\n"
+                    "  2) No terminal: ollama pull " + c["ia"]["modelo_texto"] + " (conversa/resumos)\\n"
+                    "  3) No terminal: ollama pull " + c["ia"]["modelo_visao"] + " (observar tela)")
+        return ("Ollama: ATIVO. Modelos instalados: " + (", ".join(st["modelos"]) or "nenhum") + ".\\n"
+                "Texto: " + c["ia"]["modelo_texto"] + (" OK" if cerebro.tem_modelo(c, c["ia"]["modelo_texto"]) else " (não instalado)") + "\\n"
+                "Visão: " + c["ia"]["modelo_visao"] + (" OK" if cerebro.tem_modelo(c, c["ia"]["modelo_visao"]) else " (não instalado)") + "\\n"
+                "Modo de resposta: " + c["ia"].get("modo_resposta", "normal"))
     def cmd_sobre(self):
         return (f"ONDE RODO: neste PC, como programa comum. Sem servidor, conta ou nuvem.\n"
                 f"DADOS: {PASTA}\n  config.json (suas regras), perfil.json (nome, uso por programa, buscas), "
