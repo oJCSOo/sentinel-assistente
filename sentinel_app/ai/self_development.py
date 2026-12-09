@@ -4,6 +4,7 @@ import difflib, json, os, re, shutil, subprocess, time, uuid
 
 EXTENSOES = {".py", ".js", ".css", ".html", ".md", ".json", ".toml", ".yml", ".yaml"}
 IGNORADOS = {".git", ".venv", "venv", "__pycache__", "node_modules", "dist", "build"}
+ARQUIVOS_PROTEGIDOS = {"sentinel_app/ai/self_development.py", "sentinel_app/core/identity.py", "sentinel_app/core/permissions.py"}
 LIMITE_ARQUIVO, LIMITE_TOTAL, LIMITE_ARQUIVOS = 180_000, 650_000, 12
 
 
@@ -25,6 +26,8 @@ class Autodesenvolvimento:
         partes = relativo.split("/")
         if any(p in ("", ".", "..") or p.lower() in IGNORADOS for p in partes):
             raise ErroAutodesenvolvimento("Caminho bloqueado.")
+        if relativo.replace("\\", "/").lower() in ARQUIVOS_PROTEGIDOS or partes[0].lower() == "security":
+            raise ErroAutodesenvolvimento("Este arquivo protege a identidade e as permissões do Sentinel; exige manutenção manual revisada.")
         nome = partes[-1].lower()
         if nome in (".env", "secrets.json", "credentials.json") or nome.endswith((".key", ".pem", ".p12")):
             raise ErroAutodesenvolvimento("Arquivos de credenciais são protegidos.")
