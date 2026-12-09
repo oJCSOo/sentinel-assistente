@@ -127,7 +127,11 @@ def migrar_config(antigo):
             cfg["ia"]["modelo_texto"] = "qwen2.5:3b"
     # v5: contexto local (cidade para o clima)
     cfg.setdefault("cidade", "")
-    ia = cfg.setdefault("ia", {})\n    ia.setdefault("provedor", "ollama")\n    ia.setdefault("modo_resposta", "normal")\n    ia.setdefault("provedores", {})\n    cfg["schema_version"] = 6
+    ia = cfg.setdefault("ia", {})
+    ia.setdefault("provedor", "ollama")
+    ia.setdefault("modo_resposta", "normal")
+    ia.setdefault("provedores", {})
+    cfg["schema_version"] = 6
     return cfg
 
 
