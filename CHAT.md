@@ -481,3 +481,53 @@ PR #1 aberto para revisão. Próximo passo: validar uma chamada real com a chave
 - Conferir a intensidade do verde na tela real do Windows e ajustar caso ainda não esteja forte o suficiente.
 - CI do GitHub Actions no commit `0fb3cd98d7b04d8091e47c7f6bdd251cf3359179`: **sucesso** (compilação Python, sintaxe JS e testes automatizados). O teste visual final ainda depende de execução no Windows do usuário.
 - O usuário quer que cada sessão de trabalho seja acrescentada a este `CHAT.md` no GitHub, sem apagar conversas anteriores e sem registrar senhas, tokens ou chaves.
+
+
+---
+
+## Sessão 2026-12-09 — Início da Alpha 2.1: autodesenvolvimento
+
+**Branch:** `alpha-2.1/self-development` (criada a partir de `alpha-2/multi-provider`).
+**Versão:** `0.2.1-alpha.1`.
+
+### Pedido do usuário
+
+O usuário quer que o Sentinel, somente quando o modo administrador estiver ativo, receba comandos em linguagem natural para atualizar a própria interface e o próprio código. Ele quer que o sistema investigue os arquivos necessários, altere o que existe, crie arquivos/funcionalidades novas quando necessário, teste, apresente um relatório e recomende manter ou desfazer. Também pediu:
+- respostas mais rápidas;
+- uma área/aba exclusiva do administrador;
+- animação de fundo mais fluida, natural e sem serrilhado;
+- adicionar autoprogramação já na Alpha 2.1;
+- salvar continuamente o projeto no GitHub e principalmente manter este `CHAT.md` atualizado para continuidade em outra IA;
+- objetivo de longo prazo: reduzir dependência de Claude/ChatGPT, com o Sentinel coordenando o próprio desenvolvimento.
+
+### Esclarecimento de arquitetura
+
+Autoprogramação não cria inteligência por si só. O Sentinel ainda depende de um modelo de IA (local ou remoto) para raciocinar e gerar código. O objetivo técnico é o Sentinel orquestrar leitura do projeto, planejamento, geração, diffs, aplicação, testes e reversão, sem o usuário precisar editar arquivos manualmente. A qualidade permanece limitada pelo modelo, contexto, memória e ferramentas disponíveis.
+
+### Implementado nesta rodada
+
+- Criada branch `alpha-2.1/self-development`, sem alterar `master` ou integrar automaticamente a Alpha 2.0.
+- Criado `sentinel_app/ai/self_development.py`: coleta limitada de contexto do projeto, solicita plano JSON ao provedor selecionado, aceita até 12 arquivos, gera diffs, valida caminhos/extensões, bloqueia arquivos de credenciais, cria backup externo ao repositório e aplica atomicamente após aprovação explícita. Faz validação de sintaxe Python e, quando Node está disponível, JavaScript; em caso de falha tenta reverter os arquivos modificados.
+- Conectadas à ponte pywebview as operações administrativas `autodesenvolvimento_propor` e `autodesenvolvimento_aplicar`; ambas verificam o modo administrador.
+- Painel administrativo ganhou console para descrever a mudança, revisar diffs e aprovar aplicação.
+- Contexto do Ollama pode ser elevado para 4096 apenas durante autodesenvolvimento; o limite normal permanece inalterado.
+- Interface consulta eventos em 45 ms durante streaming e 140 ms quando ociosa.
+- Fundo ganhou animação ambiente lenta; orbe recebeu maior densidade de amostragem, linhas arredondadas e maior escala de renderização.
+- Versão atualizada para `0.2.1-alpha.1`.
+- Criados testes unitários para traversal, credenciais, extensões e sintaxe Python.
+
+### Limites e riscos que continuam explícitos
+
+- Esta é a primeira base de autodesenvolvimento, não um agente geral completo. Ainda não há execução autônoma de testes completos, pesquisa web integrada, instalação de dependências, execução de comandos livres, auto-commit Git, criação automática de PR, reinício controlado ou rollback acionado pela UI.
+- O agente não deve executar comandos arbitrários sugeridos pelo modelo. A aprovação explícita continua obrigatória.
+- A capacidade de programar depende do provedor/modelo selecionado; um modelo local pequeno não terá a mesma capacidade de um modelo de ponta.
+- Não declarar a Alpha 2.1 concluída até CI e teste visual/funcional real no Windows.
+- Continuar registrando cada sessão aqui, preservando todo o conteúdo anterior. Nunca registrar senhas, tokens ou chaves.
+
+### Próximos passos obrigatórios
+
+1. Revisar os arquivos alterados e executar CI.
+2. Corrigir falhas encontradas antes de abrir/atualizar PR.
+3. Testar no Windows: painel exclusivo, solicitação simples de alteração, prévia, aprovação, backup e reversão.
+4. Evoluir o agente para ferramentas de leitura/pesquisa/testes com permissões graduais e auditoria.
+5. Manter esta branch separada; não fazer merge na `master` sem aprovação explícita do usuário.
