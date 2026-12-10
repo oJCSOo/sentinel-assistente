@@ -124,6 +124,10 @@ Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria e
 - **Máquina-mãe**: o usuário escolhe o dispositivo mestre; agente por PC,
   pareamento explícito por código/token, canal criptografado, comandos remotos
   auditados e botão de revogação. Nada de acesso remoto invisível.
+- **Segurança da chave do dono**: a chave antiga aparece em commits antigos do
+  `CHAT.md` (repositório privado). Não foi alterada sem autorização; recomendar
+  `python scripts\definir_chave_dono.py` para rotacionar e nunca tornar o
+  repositório público com esse histórico.
 - Multi-máquina: arquitetura pretendida com um agente por PC, dispositivo mestre,
   pareamento autenticado, canal criptografado, revogação e auditoria.
 - Memória de pessoas: guardar fatos objetivos com origem e contexto; não inferir

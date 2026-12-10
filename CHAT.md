@@ -695,6 +695,7 @@ Continuar a validação da Alpha 2.4 no Windows. Depois, o usuário avisou que i
 - A chave do dono não aparece mais no chat: o Python emite o evento `usuario` já mascarado (`••••••`); o JS não cria mais a bolha antes de receber a versão segura.
 - A auditoria da ponte web agora grava `chave de administrador` no campo `texto` quando o modo dono é ativado.
 - Os 5 registros antigos de auditoria que continham a chave em texto puro foram mascarados no arquivo local.
+- Observação: a chave antiga ainda aparece em commits antigos do `CHAT.md`; recomendar rotação com `scripts\definir_chave_dono.py`, sem executar sem autorização.
 - A mensagem de ativação agora lista o que o dono pode fazer (permissões em `sempre`, painel ADMIN, diagnóstico, otimizador, provedor, código e engenharia autônoma) e os limites (Windows/antivírus, modelo, sem acesso remoto), além de instruir `dono off`.
 - Novos testes em `tests/test_webapp.py` cobrem o mascaramento no chat, na auditoria e a mensagem de capacidades.
 
