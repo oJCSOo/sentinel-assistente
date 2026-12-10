@@ -699,7 +699,7 @@ Continuar a validação da Alpha 2.4 no Windows. Depois, o usuário avisou que i
 - Novos testes em `tests/test_webapp.py` cobrem o mascaramento no chat, na auditoria e a mensagem de capacidades.
 
 ### Estado dos testes
-- **55 testes passaram** (53 anteriores + 2 da ponte web).
+- **59 testes passaram** (53 da Alpha 2.4 + 2 da ponte web + 4 da persona).
 - `app.js` e `orb.js` passaram no parser esprima; `app.py` e `webapp.py` passaram em `py_compile`.
 - Nenhuma janela do Sentinel ficou aberta; o `.exe` 0.2.4 ainda não foi recompilado.
 - Ajustes pendentes: repetir o teste de streaming com a máquina livre, recompilar/instalar o `.exe` e reconstruir a entrega em `Sentinel_para_levar`.

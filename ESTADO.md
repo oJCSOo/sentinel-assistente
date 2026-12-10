@@ -59,8 +59,11 @@
 - Frase "Tudo roda no seu PC" removida da interface, onboarding e docs.
 - Auditoria em `%USERPROFILE%\Sentinel\auditoria.jsonl` + comando `auditoria`.
 - Config migrado (`schema_version: 5`, com `cidade`), versão unificada.
-- **55 testes automatizados** passando (núcleo, contexto, identidade, cloud,
-  diagnóstico, autodesenvolvimento, otimizador e ponte web com mascaramento).
+- **Persona owner-first** (`sentinel_app/ai/persona.py`): prioriza os objetivos do
+  proprietário, exige precisão factual, evita sermões e mantém limites de
+  segurança; o mesmo prompt é usado por Ollama e provedores de nuvem.
+- **59 testes automatizados** passando (núcleo, contexto, identidade, cloud,
+  diagnóstico, autodesenvolvimento, otimizador, persona e ponte web).
 - Versão unificada em `0.2.4-alpha.1`; config `schema_version: 5`.
 - IA local: `qwen2.5:3b` de texto (padrão) e `qwen2.5:1.5b` para respostas mais rápidas.
 - Registros: [`CHAT.md`](CHAT.md), [`CHANGELOG.md`](CHANGELOG.md).

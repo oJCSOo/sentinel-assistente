@@ -24,7 +24,8 @@
 - A mensagem de ativação do modo dono agora lista capacidades e limites e ensina `dono off`.
 - A chave do dono é mascarada no chat (`••••••`) e na auditoria (`chave de administrador`); registros antigos com a chave em texto puro foram saneados no arquivo local.
 - A bolha da mensagem do usuário passou a ser criada por evento do Python, garantindo que a chave nunca seja exibida antes do mascaramento.
-- Novos testes de ponte web cobrem o mascaramento e a mensagem de capacidades; total: 55 testes.
+- Novos testes de ponte web cobrem o mascaramento e a mensagem de capacidades; total: 59 testes.
+- Correção da persona para conter explicitamente "não invente fatos" e "não invente proibições"; o commit anterior dizia ter corrigido, mas estava vazio e o teste falhava.
 - UI 0.2.4 e painel ADMIN validados no Windows; streaming com o modelo 3b ficou inconclusivo e será repetido com a máquina livre.
 
 ### Limites honestos
