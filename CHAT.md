@@ -673,3 +673,33 @@ O usuário pediu que o Sentinel priorize seu benefício e seus objetivos, aconse
 - A CI do commit anterior identificou uma falha isolada no teste de precisão factual da persona: faltava a expressão explícita "não invente fatos". A instrução foi corrigida no commit `1f5c6d61026ed151c778bf8231c5c2de67e791cd`.
 - Aberta a PR draft #4: Alpha 2.4 — evolução final, desempenho e otimizador assistido, da branch `alpha-2.4/final-evolution` para `alpha-2.3/command-center`.
 - A PR permanece em draft e sem merge. `master` não foi alterada. A nova CI e os testes funcionais no Windows ainda precisam de confirmação; não declarar a etapa validada até esses resultados existirem.
+
+
+---
+
+## Sessão 2026-12-10 — validação da Alpha 2.4 e proteção da chave do dono
+
+**Branch:** `alpha-2.4/final-evolution` · **Versão:** `0.2.4-alpha.1`.
+
+### Pedido do usuário
+Continuar a validação da Alpha 2.4 no Windows. Depois, o usuário avisou que ia jogar e pediu para **não abrir o Sentinel** durante o jogo; o trabalho de bastidor deve terminar sem janela e só então avisar.
+
+### Validação feita
+- A UI 0.2.4 abriu pelo fonte, sem erros, com o orbe e o painel inicial corretos.
+- O modo administrador foi aberto com `cfg["dono"]=True` numa prévia controlada: o selo **PAINEL ADMIN** ficou verde e o painel mostrou acesso, provedor, leitura de código, diagnóstico e engenharia autônoma. A janela de prévia foi fechada logo após o pedido do usuário.
+- A chave real foi testada de ponta a ponta em `Motor.enviar`: ativou o dono, emitiu `usuario` com `••••••`, emitiu `admin`, listou as capacidades e não gravou a chave em lugar nenhum.
+- `executar echo teste-dono-ok` rodou sem confirmação em modo dono e foi auditado.
+- O teste visual de streaming com `qwen2.5:3b` ficou **inconclusivo**: após 25 s ainda estava "PENSANDO", sem texto. O teste foi interrompido pelo jogo; repetir com a máquina livre.
+
+### Correções de segurança e interface
+- A chave do dono não aparece mais no chat: o Python emite o evento `usuario` já mascarado (`••••••`); o JS não cria mais a bolha antes de receber a versão segura.
+- A auditoria da ponte web agora grava `chave de administrador` no campo `texto` quando o modo dono é ativado.
+- Os 5 registros antigos de auditoria que continham a chave em texto puro foram mascarados no arquivo local.
+- A mensagem de ativação agora lista o que o dono pode fazer (permissões em `sempre`, painel ADMIN, diagnóstico, otimizador, provedor, código e engenharia autônoma) e os limites (Windows/antivírus, modelo, sem acesso remoto), além de instruir `dono off`.
+- Novos testes em `tests/test_webapp.py` cobrem o mascaramento no chat, na auditoria e a mensagem de capacidades.
+
+### Estado dos testes
+- **55 testes passaram** (53 anteriores + 2 da ponte web).
+- `app.js` e `orb.js` passaram no parser esprima; `app.py` e `webapp.py` passaram em `py_compile`.
+- Nenhuma janela do Sentinel ficou aberta; o `.exe` 0.2.4 ainda não foi recompilado.
+- Ajustes pendentes: repetir o teste de streaming com a máquina livre, recompilar/instalar o `.exe` e reconstruir a entrega em `Sentinel_para_levar`.

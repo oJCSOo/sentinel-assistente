@@ -68,20 +68,27 @@ class Motor(App):
 
     def _executar(self, fn, texto=None):
         dono_antes = bool(self.cfg.get("dono"))
+
+        def _rotulo_auditoria():
+            # Ativação do modo dono acontece pela chave: nunca gravar a chave.
+            if not dono_antes and bool(self.cfg.get("dono")):
+                return "chave de administrador"
+            return texto
+
         try:
             r = fn()
-            audit.registrar("execucao", texto=texto, resultado="ok",
+            audit.registrar("execucao", texto=_rotulo_auditoria(), resultado="ok",
                             detalhe=r, usuario=self.perfil.get("nome"))
             if r:
                 self.dizer(r)
             if dono_antes != bool(self.cfg.get("dono")):
                 self._evento("admin", ativo=bool(self.cfg.get("dono")))
         except PermissionError as e:
-            audit.registrar("execucao", texto=texto, resultado="negado",
+            audit.registrar("execucao", texto=_rotulo_auditoria(), resultado="negado",
                             detalhe=str(e), usuario=self.perfil.get("nome"))
             self.dizer(str(e), "erro")
         except Exception as e:
-            audit.registrar("execucao", texto=texto, resultado="erro",
+            audit.registrar("execucao", texto=_rotulo_auditoria(), resultado="erro",
                             detalhe=repr(e), usuario=self.perfil.get("nome"))
             self.dizer(f"Deu erro: {e}", "erro")
         finally:
@@ -102,6 +109,10 @@ class Motor(App):
         texto = (texto or "").strip()
         if not texto:
             return
+        # A chave do dono nunca deve aparecer no chat: a interface recebe o
+        # texto já mascarado pelo evento "usuario".
+        chave = identidade.e_chave_dono(texto)
+        self._evento("usuario", texto="\u2022\u2022\u2022\u2022\u2022\u2022" if chave else texto)
         if self.aguardando:
             h, self.aguardando = self.aguardando, None
             if h(texto):
@@ -114,7 +125,7 @@ class Motor(App):
         if n == "sair":
             return self.sair()
         threading.Thread(target=self._executar,
-                         args=(lambda: self.responder(texto), texto),
+                         args=(lambda: self.responder(texto, chave_verificada=chave), texto),
                          daemon=True).start()
 
     def sair(self):

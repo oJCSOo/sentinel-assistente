@@ -20,6 +20,13 @@
 - Novos testes cobrem allowlist, bloqueio de processos protegidos, verificação de identidade do processo e encerramento gracioso.
 - Versão atualizada para 0.2.4-alpha.1.
 
+### Complemento 2026-12-10 — modo dono e validação no Windows
+- A mensagem de ativação do modo dono agora lista capacidades e limites e ensina `dono off`.
+- A chave do dono é mascarada no chat (`••••••`) e na auditoria (`chave de administrador`); registros antigos com a chave em texto puro foram saneados no arquivo local.
+- A bolha da mensagem do usuário passou a ser criada por evento do Python, garantindo que a chave nunca seja exibida antes do mascaramento.
+- Novos testes de ponte web cobrem o mascaramento e a mensagem de capacidades; total: 55 testes.
+- UI 0.2.4 e painel ADMIN validados no Windows; streaming com o modelo 3b ficou inconclusivo e será repetido com a máquina livre.
+
 ### Limites honestos
 - Streaming mais rápido melhora a chegada dos fragmentos na tela, não a velocidade de inferência do modelo.
 - O autodesenvolvimento ainda depende da velocidade/capacidade do provedor escolhido; modelos locais pequenos podem continuar lentos ou produzir código limitado.

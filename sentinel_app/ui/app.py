@@ -1128,18 +1128,29 @@ class App:
         """Libera o modo administrador apenas durante esta execução."""
         self.cfg["dono"] = True
         log("modo administrador ativado pela chave")
-        return "Acesso de administrador liberado."
+        return ("Acesso de administrador liberado. Agora eu trato você como Jonatha, o dono.\n"
+                "Disponível nesta sessão:\n"
+                "• permissões em 'sempre': pesquisar, abrir sites e programas, fechar processos, "
+                "limpar temporários e executar comandos do Windows sem pedir confirmação;\n"
+                "• painel ADMIN no topo: diagnóstico do PC, otimização de aplicativos opcionais, "
+                "troca de provedor/modelo, leitura do código-fonte e engenharia autônoma com "
+                "proposta, backup e validação;\n"
+                "• ações sensíveis continuam registradas em ~/Sentinel/auditoria.jsonl.\n"
+                "Continuam valendo as proteções do Windows/antivírus e os limites do próprio modelo. "
+                "Ainda não há acesso remoto a outras máquinas.\n"
+                "Para sair do modo dono, digite: dono off.")
 
     def _desativar_dono(self):
         self.cfg["dono"] = False
         log("modo administrador desativado")
         return "Acesso de administrador encerrado."
 
-    def responder(self, texto, via_ia=False):
+    def responder(self, texto, via_ia=False, chave_verificada=None):
         c = self.cfg
         t = texto.strip()
         n = norm(t)
-        if identidade.e_chave_dono(t):
+        chave = identidade.e_chave_dono(t) if chave_verificada is None else chave_verificada
+        if chave:
             return self._ativar_dono()
         if n in ("dono off", "sair do modo dono", "desativar dono", "modo dono off"):
             return self._desativar_dono()

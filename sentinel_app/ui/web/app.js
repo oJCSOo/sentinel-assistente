@@ -464,13 +464,12 @@
     if (pensando) { toast("Calma — ainda estou respondendo."); return; }
     t.value = "";
     cancelarVolta();
-    bolha(texto, "user");
+    // O Python devolve a mensagem do usuário pelo evento "usuario" já
+    // mascarada (a chave do dono nunca aparece na tela).
     mostrarConversa();
     pensando = true;
     if (orb) orb.modo = "pensando";
     $("#status").textContent = "PENSANDO";
-    bolhaStream = bolha("", "sentinel");
-    bolhaStream.classList.add("stream");
     pywebview.api.enviar(texto);
   }
 
@@ -491,6 +490,11 @@
   function tratar(ev) {
     if (!ev || !ev.tipo) return;
     switch (ev.tipo) {
+      case "usuario": {
+        bolha(ev.texto || "", "user");
+        rolar(true);
+        break;
+      }
       case "mensagem": {
         const w = bolha(ev.texto || "", "sentinel", ev.tag);
         if (ev.tag !== "erro") confirmacao(w);
