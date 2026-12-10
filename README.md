@@ -4,7 +4,7 @@ Assistente pessoal local para Windows, na bandeja do sistema, com
 interface própria e ferramentas de sistema, busca na web e integração opcional com
 modelos locais via Ollama.
 
-**Versão:** `0.2.0-alpha.1` · **Interface oficial:** web (pywebview) em
+**Versão:** `0.2.4-alpha.1` · **Interface oficial:** web (pywebview) em
 `sentinel_app/ui/webapp.py`; Tkinter em `sentinel_app/ui/app.py` só como reserva.
 
 ## Como rodar

@@ -1,13 +1,13 @@
 # ESTADO ATUAL — SENTINEL
 
-**Atualizado:** 2026-12-09 (Alpha 2.0 — painel admin e provedores em implementação)
-**Versão:** `0.2.0-alpha.2` (prévia em branch; não integrada à master)
-**Branch:** `alpha-2/multi-provider` (base `master`)
+**Atualizado:** 2026-12-10 (Alpha 2.4 — fonte validada no Windows; correções do modo dono)
+**Versão:** `0.2.4-alpha.1` (branch; não integrada à master)
+**Branch:** `alpha-2.4/final-evolution` (base `master`)
 **Tags:** `v0.0.1-baseline`, `v0.1.0-alpha.1`, `v0.1.2-alpha.1`, `v0.1.3-alpha.1`, `v0.1.4-alpha.1`, `v0.1.5-alpha.1`, `v0.1.6-alpha.1`, `v0.1.7-alpha.1`, `v0.2.0-alpha.1`
-**GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`, tags enviadas.
+**GitHub:** [oJCSOo/sentinel-assistente](https://github.com/oJCSOo/sentinel-assistente) (privado) — `origin`, branch `master`; branches Alpha 2.1/2.3/2.4 publicadas; PRs #1 e #2 abertos.
 **Base estável:** `master` · commit `2201acc` (Alpha 0.2.0-alpha.1).
-**Trabalho Alpha 2.0:** branch `alpha-2/multi-provider`; multi-provedor, modo técnico, painel admin web, seletor visual de provedor e leitor de código-fonte somente leitura. PR #1 aberto para revisão: https://github.com/oJCSOo/sentinel-assistente/pull/1.
-**Executável:** `C:\SentinelApp\Sentinel.exe` 0.2.0-alpha.1, testado nesta máquina em 09/12.
+**Trabalho atual:** branch `alpha-2.4/final-evolution`; interface nova, streaming com menos buffering, autodesenvolvimento assíncrono, diagnóstico local, otimizador de aplicativos e painel administrativo com leitura de código.
+**Executável:** `C:\SentinelApp\Sentinel.exe` ainda em 0.2.0-alpha.1; a fonte 0.2.4 foi aberta e validada nesta máquina em 10/12. Recompilar é pendente.
 
 ## O que está pronto
 
@@ -22,12 +22,23 @@
 - `scripts/abrir_sentinel.ps1`: abre o Sentinel desacoplado do terminal.
 - **Modo dono**: a chave de administrador (qualquer caixa) reconhece o Jonatha
   como dono, libera tudo sem perguntar e ignora bloqueios. Guardada só como hash
-  em `security/dono.json`; `dono off` volta às regras. Chave mascarada no chat e
-  na auditoria.
+  em `security/dono.json`; `dono off` volta às regras. A chave é mascarada na
+  interface, no chat e na auditoria; a ativação lista as capacidades e os limites.
+  Em modo dono, `executar <comando>` roda sem confirmação (auditado).
 - **UI nova web** (`sentinel_app/ui/webapp.py` + `web/`): janela sem borda em
-  pywebview/WebView2, orbe 3D em canvas, chat escondido que expande em tela cheia,
-  streaming, splash de identidade e nome no topo. Tkinter só como reserva
-  (`py -3 sentinel.py --tk`).
+  pywebview/WebView2, orbe 3D em canvas, chat em tela cheia, streaming, splash de
+  identidade, painel ADMIN e mensagens do usuário enviadas pelo Python para que a
+  chave nunca apareça na tela. Tkinter só como reserva (`py -3 sentinel.py --tk`).
+- **Diagnóstico local** (Alpha 2.3): CPU, RAM, swap, disco, uptime, bateria e top
+  5 processos por RAM, com alertas e relatório JSON em `~/Sentinel/relatorios`.
+- **Otimizador assistido** (Alpha 2.4): allowlist de aplicativos opcionais,
+  encerramento gracioso com confirmação e auditoria; nunca força `kill` nem toca
+  em processos do sistema.
+- **Engenharia autônoma** (Alpha 2.4): tarefa em segundo plano, contexto por
+  relevância, proposta com diff, aprovação explícita, backup e validação. Ainda
+  não faz auto-commit, auto-merge, rollback pela UI nem instala dependências.
+- **Leitura de código-fonte** no painel ADMIN: lista permitida de arquivos do
+  projeto, somente leitura, com limite de tamanho e caminhos validados.
 - **Executável**: `C:\SentinelApp\Sentinel.exe` com a interface web; a pasta
   `security/` fica ao lado do exe (token permanente, hashes copiados do pacote).
 - **Contexto local** (`sentinel_app/core/contexto.py`): clima (wttr.in, cache de
@@ -48,9 +59,14 @@
 - Frase "Tudo roda no seu PC" removida da interface, onboarding e docs.
 - Auditoria em `%USERPROFILE%\Sentinel\auditoria.jsonl` + comando `auditoria`.
 - Config migrado (`schema_version: 5`, com `cidade`), versão unificada.
-- **34 testes automatizados** passando (25 do núcleo + 3 de contexto + 6 de identidade).
+- **Persona owner-first** (`sentinel_app/ai/persona.py`): prioriza os objetivos do
+  proprietário, exige precisão factual, evita sermões e mantém limites de
+  segurança; o mesmo prompt é usado por Ollama e provedores de nuvem.
+- **59 testes automatizados** passando (núcleo, contexto, identidade, cloud,
+  diagnóstico, autodesenvolvimento, otimizador, persona e ponte web).
+- Versão unificada em `0.2.4-alpha.1`; config `schema_version: 5`.
 - IA local: `qwen2.5:3b` de texto (padrão) e `qwen2.5:1.5b` para respostas mais rápidas.
-- Registros: [`CHAT.md`](CHAT.md), [`docs/sessao-2026-12-07.md`](docs/sessao-2026-12-07.md).
+- Registros: [`CHAT.md`](CHAT.md), [`CHANGELOG.md`](CHANGELOG.md).
 - Entrega portátil em `C:\Users\COORD\Documents\Sentinel_para_levar`
   (zip completo + bundle Git + LEIA-ME).
 
@@ -64,6 +80,10 @@
 Com pré-carga na abertura + `keep_alive` 30 min + streaming, a primeira resposta
 começa a aparecer em menos de 1 s e o texto cresce na tela. O 3b gasta ~2,1 GB
 de RAM (o PC fica em ~82% de uso); se ficar pesado, `modelo texto qwen2.5:1.5b`.
+
+> Medição de 09/12. Em 10/12, com a máquina em uso, o `qwen2.5:3b` não exibiu
+> texto em 25 s; o teste de streaming ficou inconclusivo e precisa ser repetido
+> com a máquina livre, medindo o primeiro pedaço e o tempo total.
 
 ## Visão: acesso total, multi-máquina
 
@@ -87,26 +107,37 @@ Risco: sem restrições, um erro pode comprometer a máquina. Manter auditoria e
 
 ## Pendente imediato
 
-- **Alpha 2.0 em andamento (branch `alpha-2/multi-provider`)**: camada de nuvem para
-  OpenAI, OpenRouter, Gemini, DeepSeek, Groq e endpoint compatível; Ollama segue
-  padrão. Comandos `provedor <nome>`, `modo tecnico|normal` e prefixo
-  `resposta técnica:`. Chaves lidas por variáveis de ambiente, não gravadas no
-  config. CI do GitHub Actions: 39 testes aprovados (Python 3.12).
-  Limitações: visão e chamadas de ferramentas seguem no Ollama; sem fallback automático. O seletor visual troca o provedor, mas as chaves continuam em variáveis de ambiente. O leitor de código é somente leitura; atualização automática e gerenciamento multi-máquina ainda não foram implementados. Voz fica para depois.
-- Implementado nesta rodada (aguardando teste visual no Windows): painel de administrador com expansão radial a partir do centro da orbe, paleta experimental verde/vermelha, seletor visual de provedor e leitor de código-fonte somente leitura com lista permitida. Ativar o modo dono não sobrescreve o nome salvo no perfil.
-- Próximas prioridades do Alpha 2.0: validar a UI no Windows; cadastrar credenciais com armazenamento seguro; fallback controlado; pesquisa web com fontes; atualização do app com prévia/diff/testes/aprovação/rollback; memória factual de contatos; agente por PC, pareamento criptografado e painel da máquina-mestre.
+- **Validar a Alpha 2.4 em uso real**: streaming de resposta, engenharia autônoma
+  (proposta → aprovação → backup → validação) e otimizador. Em 10/12 a UI abriu e
+  o painel ADMIN foi validado; o teste de streaming ficou **inconclusivo** (o modelo
+  3b não mostrou texto em 25 s) e foi interrompido a pedido do usuário, que ia jogar.
+- **Não abrir a janela do Sentinel** enquanto o usuário estiver jogando; trabalho
+  de bastidor deve terminar sem janela e só então avisar.
+- Recompilar o `.exe` 0.2.4 com PyInstaller e instalar em `C:\SentinelApp`,
+  copiando `security/identidade.json`, `dono.json` e `.verificado`; validar login
+  direto e título/versão.
+- Reconstruir a entrega em `C:\Users\COORD\Documents\Sentinel_para_levar`
+  (zip completo 0.2.4, bundle Git e `LEIA-ME.txt`).
+- **Próxima etapa de código**: comando/API `atualizar` com `git pull --ff-only`
+  (prévia, testes e rollback) e edição de código pelo painel; hoje o painel apenas
+  lê e a engenharia autônoma aplica com aprovação.
+- **Máquina-mãe**: o usuário escolhe o dispositivo mestre; agente por PC,
+  pareamento explícito por código/token, canal criptografado, comandos remotos
+  auditados e botão de revogação. Nada de acesso remoto invisível.
+- **Segurança da chave do dono**: a chave antiga aparece em commits antigos do
+  `CHAT.md` (repositório privado). Não foi alterada sem autorização; recomendar
+  `python scripts\definir_chave_dono.py` para rotacionar e nunca tornar o
+  repositório público com esse histórico.
 - Multi-máquina: arquitetura pretendida com um agente por PC, dispositivo mestre,
-  pareamento autenticado, canal criptografado, revogação e auditoria; sem acesso
-  remoto invisível ou irrestrito por padrão.
+  pareamento autenticado, canal criptografado, revogação e auditoria.
 - Memória de pessoas: guardar fatos objetivos com origem e contexto; não inferir
   atributos sensíveis de terceiros (por exemplo, orientação sexual).
 - Identidade: nome salvo no perfil e autenticação por senha/hash não equivalem a
   reconhecimento facial ou de voz. Voz permanece adiada por falta de microfone.
+  A senha atual será mantida por decisão do usuário; não trocar sem pedir.
 - Contexto local evoluir: previsão de vários dias, lembretes do dia e notícias
   da cidade (sem inventar integrações).
 - Modelo de visão (`qwen2.5vl:3b`) ainda não instalado — só o de texto.
-- Refinar o visual: brilho dos cards, ícones vetoriais e logo maior.
-- Trocar a senha de identidade por uma frase longa (a atual é curta).
 
 ## Fluxo de continuidade
 
@@ -137,6 +168,8 @@ Pela regra do Jonatha: **nada** é instalado, clonado ou aberto antes da senha.
 - Não inventar integrações nem prometer acesso grátis a serviços pagos.
 - Nunca armazenar senha do Windows em texto puro.
 - Salvar no GitHub tudo o que for falado no chat (`CHAT.md`).
+- Não abrir a janela do Sentinel enquanto o usuário estiver jogando; avisar
+  quando o trabalho de bastidor terminar.
 
 ## Como rodar
 
@@ -161,6 +194,11 @@ Ao abrir o OpenCode na pasta clonada, ler `ESTADO.md` e `CHAT.md` primeiro.
 
 ## Histórico recente
 
+- `0.2.4-alpha.1` — UI nova, streaming com `chunk_size=1`, autodesenvolvimento
+  assíncrono, diagnóstico local, otimizador de apps e painel admin; correção do
+  mascaramento da chave do dono no chat/auditoria e 55 testes.
+- `0.2.3-alpha.1` — Centro de Comando com métricas locais, alertas, top processos
+  e exportação de relatório JSON.
 - `0.2.0-alpha.1` — interface web (pywebview + orbe 3D + chat em tela cheia),
   contexto local (clima, agenda, "meu dia") e config v5.
 - `0.1.7-alpha.1` — modo dono: chave de administrador libera tudo sem perguntar,

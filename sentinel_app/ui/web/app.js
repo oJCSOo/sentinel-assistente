@@ -127,11 +127,25 @@
     planoAutodesenvolvimento = null;
     $("#selfDevApply").classList.add("hidden");
     $("#selfDevPreview").classList.add("hidden");
-    $("#selfDevStatus").textContent = "Analisando o código do projeto e preparando uma proposta…";
     $("#selfDevPropose").disabled = true;
+    $("#selfDevStatus").textContent = "Iniciando o engenheiro…";
     try {
-      const r = await comPrazo(pywebview.api.autodesenvolvimento_propor(pedido), 240000);
-      if (!r || !r.ok) throw new Error((r && r.erro) || "Não foi possível gerar a proposta.");
+      const inicio = await comPrazo(pywebview.api.autodesenvolvimento_iniciar(pedido), 8000);
+      if (!inicio || !inicio.ok) throw new Error((inicio && inicio.erro) || "Não foi possível iniciar.");
+      const jobId = inicio.job_id;
+      let r = null;
+      const inicioTempo = Date.now();
+      for (let tentativa = 0; tentativa < 360; tentativa++) {
+        await new Promise(resolve => setTimeout(resolve, 650));
+        const estadoJob = await comPrazo(pywebview.api.autodesenvolvimento_status(jobId), 6000);
+        if (!estadoJob || !estadoJob.ok) throw new Error((estadoJob && estadoJob.erro) || "A tarefa foi interrompida.");
+        const segundos = Math.floor((Date.now() - inicioTempo) / 1000);
+        $("#selfDevStatus").textContent = (estadoJob.mensagem || "Trabalhando…") + " · " + segundos + "s";
+        if (estadoJob.estado === "concluido") { r = estadoJob.resultado; break; }
+        if (estadoJob.estado === "erro") throw new Error(estadoJob.mensagem || "Falha ao gerar a proposta.");
+      }
+      if (!r) throw new Error("A geração excedeu 4 minutos. Reduza o escopo do pedido ou use um modelo mais rápido.");
+      if (!r.ok) throw new Error(r.erro || "Não foi possível gerar a proposta.");
       planoAutodesenvolvimento = r.id;
       const blocos = (r.arquivos || []).map((f) =>
         (f.novo ? "[NOVO ARQUIVO] " : "[ALTERAÇÃO] ") + f.caminho + "\n" + (f.diff || "(sem diff)") );
@@ -245,6 +259,103 @@
     }
   }
 
+  async function atualizarOtimizador() {
+    if (body.dataset.admin !== "true") return;
+    $("#optimizerScan").disabled = true;
+    $("#optimizerStatus").textContent = "Verificando aplicativos opcionais…";
+    $("#optimizerList").textContent = "Analisando…";
+    try {
+      const r = await comPrazo(pywebview.api.otimizador_listar(), 10000);
+      if (!r || !r.ok) throw new Error((r && r.erro) || "Falha ao analisar.");
+      const lista = r.processos || [];
+      const area = $("#optimizerList");
+      area.textContent = "";
+      if (!lista.length) {
+        const vazio = document.createElement("div");
+        vazio.className = "optimizerEmpty";
+        vazio.textContent = "Nenhum aplicativo opcional conhecido foi encontrado em segundo plano.";
+        area.appendChild(vazio);
+      }
+      lista.forEach(p => {
+        const linha = document.createElement("div");
+        linha.className = "optimizerRow";
+        const selecionar = document.createElement("input");
+        selecionar.type = "checkbox";
+        selecionar.className = "optimizerCheck";
+        selecionar.dataset.pid = String(p.pid);
+        selecionar.addEventListener("change", atualizarSelecaoOtimizador);
+        const info = document.createElement("div");
+        info.className = "optimizerInfo";
+        const nome = document.createElement("strong");
+        nome.textContent = p.nome;
+        const detalhe = document.createElement("span");
+        detalhe.textContent = p.ram_mb.toFixed(1) + " MB de RAM · PID " + p.pid;
+        info.append(nome, detalhe);
+        const acao = document.createElement("button");
+        acao.className = "optimizerClose";
+        acao.textContent = "Encerrar";
+        acao.dataset.process = p.processo;
+        acao.onclick = () => encerrarAppOpcional(p, linha, acao);
+        linha.append(selecionar, info, acao);
+        area.appendChild(linha);
+      });
+      $("#optimizerStatus").textContent = lista.length + " processo(s) opcional(is) encontrado(s).";
+    } catch (e) {
+      $("#optimizerStatus").textContent = "Falha: " + e.message;
+      $("#optimizerList").textContent = "Não foi possível analisar os aplicativos.";
+    } finally {
+      $("#optimizerScan").disabled = false;
+    }
+  }
+
+  async function encerrarAppOpcional(p, linha, botao) {
+    const confirmar = "Encerrar " + p.nome + " (PID " + p.pid + ")?\\n\\nPode interromper downloads, chamadas ou tarefas não salvas. O Sentinel tentará um encerramento normal e não forçará o fechamento.";
+    if (!window.confirm(confirmar)) return;
+    botao.disabled = true;
+    botao.textContent = "Encerrando…";
+    try {
+      const r = await comPrazo(pywebview.api.otimizador_encerrar(p.pid, p.processo), 7000);
+      if (!r || !r.ok) throw new Error((r && r.erro) || "Não foi possível encerrar.");
+      linha.remove();
+      $("#optimizerStatus").textContent = p.nome + " encerrado. RAM aproximada antes do fechamento: " + r.ram_mb + " MB.";
+    } catch (e) {
+      botao.disabled = false;
+      botao.textContent = "Tentar novamente";
+      $("#optimizerStatus").textContent = e.message;
+    }
+  }
+
+  function atualizarSelecaoOtimizador() {
+    const total = $("#optimizerList").querySelectorAll(".optimizerCheck:checked").length;
+    $("#optimizerCloseSelected").disabled = total === 0;
+    $("#optimizerCloseSelected").textContent = total
+      ? "Otimizar " + total + " selecionado(s)"
+      : "Otimizar selecionados";
+  }
+
+  async function encerrarSelecionados() {
+    if (body.dataset.admin !== "true") return;
+    const checks = Array.from($("#optimizerList").querySelectorAll(".optimizerCheck:checked"));
+    if (!checks.length) return;
+    if (!window.confirm("O Sentinel tentará encerrar normalmente " + checks.length +
+      " aplicativo(s) opcional(is). Downloads, chamadas ou tarefas não salvas podem ser interrompidos. Continuar?")) return;
+    $("#optimizerCloseSelected").disabled = true;
+    let encerrados = 0, falhas = [];
+    for (const check of checks) {
+      const linha = check.closest(".optimizerRow");
+      const pid = Number(check.dataset.pid);
+      const nome = linha.querySelector(".optimizerClose").dataset.process;
+      try {
+        const r = await comPrazo(pywebview.api.otimizador_encerrar(pid, nome), 7000);
+        if (r && r.ok) { linha.remove(); encerrados++; }
+        else falhas.push((r && r.erro) || "PID " + pid);
+      } catch (e) { falhas.push(e.message); }
+    }
+    $("#optimizerStatus").textContent = encerrados + " aplicativo(s) encerrado(s) normalmente." +
+      (falhas.length ? " Não encerrados: " + falhas.join("; ") : "");
+    atualizarSelecaoOtimizador();
+  }
+
   // ---------------------------------------------------------------- estados
   function mostrarOrbe() {
     body.dataset.view = "orbe";
@@ -353,13 +464,12 @@
     if (pensando) { toast("Calma — ainda estou respondendo."); return; }
     t.value = "";
     cancelarVolta();
-    bolha(texto, "user");
+    // O Python devolve a mensagem do usuário pelo evento "usuario" já
+    // mascarada (a chave do dono nunca aparece na tela).
     mostrarConversa();
     pensando = true;
     if (orb) orb.modo = "pensando";
     $("#status").textContent = "PENSANDO";
-    bolhaStream = bolha("", "sentinel");
-    bolhaStream.classList.add("stream");
     pywebview.api.enviar(texto);
   }
 
@@ -380,6 +490,11 @@
   function tratar(ev) {
     if (!ev || !ev.tipo) return;
     switch (ev.tipo) {
+      case "usuario": {
+        bolha(ev.texto || "", "user");
+        rolar(true);
+        break;
+      }
       case "mensagem": {
         const w = bolha(ev.texto || "", "sentinel", ev.tag);
         if (ev.tag !== "erro") confirmacao(w);
@@ -465,7 +580,7 @@
     $("#versao").textContent = dados.versao || "";
     definirAdmin(!!dados.dono);
     if (dados.nome) {
-      $("#sub").textContent = "Fale comigo, " + dados.nome + ".";
+      $("#sub").textContent = "Olá, " + dados.nome + ". Como posso ajudar?";
     }
 
     // identidade
@@ -516,7 +631,7 @@
     if (!nome) return;
     await pywebview.api.definir_nome(nome);
     dados.nome = nome;
-    $("#sub").textContent = "Fale comigo, " + nome + ".";
+    $("#sub").textContent = "Olá, " + nome + ". Como posso ajudar?";
     $("#nomeBox").classList.add("hidden");
     toast("Prazer, " + nome + ".");
   }
@@ -582,6 +697,8 @@
     $("#adminClose").onclick = () => $("#adminPanel").classList.add("hidden");
     $("#providerApply").onclick = aplicarProvedor;
     $("#sourceLoad").onclick = carregarCodigo;
+    $("#optimizerScan").onclick = atualizarOtimizador;
+    $("#optimizerCloseSelected").onclick = encerrarSelecionados;
     $("#diagRefresh").onclick = atualizarDiagnostico;
     $("#diagExport").onclick = exportarDiagnostico;
     $("#selfDevPropose").onclick = proporAutodesenvolvimento;

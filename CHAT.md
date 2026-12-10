@@ -584,3 +584,123 @@ Transformar o painel administrativo num Centro de Comando do PC, com métricas l
 - A primeira execução de testes encontrou um caso real de portabilidade: em Linux de CI, a variável `SystemDrive` não existe e a remoção de barras transformava a raiz `/` em caminho vazio.
 - Corrigido o fallback: usa `SystemDrive` no Windows e a raiz do sistema operacional nos demais ambientes.
 - A falha foi identificada pelos testes automatizados; não foi ocultada. A nova execução da CI precisa confirmar a correção.
+
+
+---
+
+## Sessão 2026-12-09 — Alpha 2.4: evolução final da primeira etapa
+
+**Branch:** `alpha-2.4/final-evolution`, criada a partir da Alpha 2.3.
+**Versão:** `0.2.4-alpha.1`.
+**Objetivo:** encerrar a primeira etapa do Sentinel com foco em rapidez percebida, autodesenvolvimento, interface amigável e otimização assistida do PC.
+
+### Pedido do usuário
+O usuário relatou lentidão nas respostas e na criação de funcionalidades pela autoprogramação. Pediu uma atualização grande, nova interface, respostas mais rápidas e um otimizador capaz de encerrar aplicativos inúteis. Após esta etapa, o usuário pretende dizer "encerrado" para finalizar o registro no Git e encerrar a fase.
+
+### Implementado
+- Interface Alpha 2.4 com nova hierarquia visual, tom mais amigável, composer/chat refinados, painel administrativo responsivo e adaptação para telas menores.
+- Streaming dos adaptadores Ollama e cloud alterado para `iter_lines(chunk_size=1)`, reduzindo buffering do cliente HTTP e acelerando a exibição dos fragmentos recebidos.
+- Autodesenvolvimento agora usa tarefas em segundo plano com `autodesenvolvimento_iniciar` e `autodesenvolvimento_status`; a interface consulta o estado e exibe a etapa/progresso sem ficar bloqueada na chamada longa.
+- Contexto do autodesenvolvimento seleciona arquivos por relevância dos nomes/caminhos e arquivos centrais, em vez de simplesmente enviar os primeiros 14 mil caracteres encontrados na varredura.
+- Limites ajustados para 8 arquivos, 420 mil caracteres totais e saída limitada a 2.600 tokens no Ollama / 5.200 na nuvem.
+- Novo `sentinel_app/core/system_optimizer.py`: allowlist de aplicativos opcionais; lista PID, nome e RAM; revalida nome/PID antes de encerrar; termina normalmente com `terminate()` e espera até 2 segundos; não força encerramento.
+- Painel do administrador oferece análise de aplicativos e encerramento individual ou em lote, após confirmação explícita.
+- Auditoria registra ações de encerramento.
+- Testes unitários do otimizador cobrem allowlist, bloqueio de processo do sistema, nome divergente e encerramento gracioso.
+- Atualizado `CHANGELOG.md`, versão e workflow para Alpha 2.4.
+
+### Segurança do otimizador
+- Permitidos apenas: Discord, Spotify, Steam, Epic Games Launcher, Battle.net, Teams, WhatsApp e Telegram.
+- Processos e serviços críticos do Windows, Sentinel, Python, drivers, antivírus e apps fora da lista não podem ser encerrados por este módulo.
+- O usuário seleciona cada processo; um diálogo confirma a ação antes de encerrar.
+- Se o app não encerrar normalmente em dois segundos, Sentinel desiste. Não usa `kill()`.
+- Pode interromper downloads, chamadas ou trabalho não salvo; a UI avisa antes.
+
+### Ganhos de desempenho e limitações
+- `chunk_size=1` reduz a espera causada pelo buffering de rede/cliente antes de mostrar tokens; não acelera a inferência do modelo.
+- A tarefa assíncrona mantém a interface responsiva e fornece status; o tempo total de geração ainda depende do provedor, modelo, contexto e hardware.
+- Contexto seletivo reduz tokens irrelevantes e aumenta a chance de incluir os arquivos relevantes, mas não garante que qualquer modelo gere código correto.
+- A saída de código foi reduzida para limitar latência; pedidos muito grandes devem ser divididos em etapas menores.
+- Nenhuma integração remota, auto-instalação de dependências, execução livre de shell ou auto-merge Git foi adicionada.
+
+### Próximos passos antes de encerrar
+1. Aguardar CI da branch Alpha 2.4 e corrigir todas as falhas.
+2. O usuário atualizar no Windows e testar UI, streaming, autodesenvolvimento e otimizador.
+3. Só após a palavra "encerrado", consolidar o resumo final no Git/PR e concluir esta etapa.
+
+
+### Validação automatizada da Alpha 2.4
+- Primeiras execuções de CI encontraram erros de sintaxe em listeners JavaScript adicionados ao painel; os erros foram corrigidos antes de prosseguir.
+- Execução final da CI no commit `95d58f5`: instalação de dependências, `compileall`, `node --check` para `app.js` e `orb.js`, e todos os testes unitários concluídos com sucesso.
+- Resultado: **53 testes passaram**.
+- A CI não substitui o teste de interface e encerramento de aplicativos no Windows real.
+- Todas as mudanças estão em commits incrementais na branch `alpha-2.4/final-evolution`; `master` não foi alterada, não houve merge e ainda não foi aberto PR de encerramento. Aguardar o usuário dizer "encerrado" para consolidar a etapa final no Git e encerrar o ciclo.
+
+
+---
+
+## Sessão 2026-12-09 — Metodologia de aconselhamento do Sentinel
+
+**Repositório:** `oJCSOo/sentinel-assistente` · **Branch:** `alpha-2.4/final-evolution`
+
+### Pedido do usuário
+
+O usuário pediu que o Sentinel priorize seu benefício e seus objetivos, aconselhe da melhor forma para alcançá-los sem julgamentos morais desnecessários, e reconheça sua autoridade como proprietário sobre as configurações e decisões administrativas do aplicativo.
+
+### Decisão de produto
+
+- Priorizar os objetivos declarados pelo proprietário e recomendar a estratégia mais eficaz e realista.
+- Ser direto, estratégico e sem sermões; não concordar automaticamente nem esconder fatos, riscos ou consequências.
+- Diferenciar fatos, incertezas, opiniões, regras do aplicativo e leis; evitar generalizações jurídicas.
+- A autoridade administrativa do proprietário rege as configurações e permissões internas, mas não é descrita como capaz de remover limites técnicos, legais ou de segurança externos.
+- Quando um método específico não puder ser apoiado por risco sério de dano, explicar brevemente e oferecer a alternativa segura mais eficaz para o objetivo subjacente.
+
+### Implementação nesta sessão
+
+- Criado `sentinel_app/ai/persona.py` como fonte central da metodologia.
+- Provedores Ollama e nuvem atualizados para usar o mesmo prompt.
+- Criado `tests/test_persona.py` com testes de prioridade do proprietário, precisão, salvaguardas e modo técnico/memória.
+- Nenhuma alteração em `master`; alterações somente na branch Alpha 2.4.
+- CI e testes ainda precisam ser executados após esta atualização.
+
+
+---
+
+## Encerramento da Alpha 2.4 — 2026-12-09
+
+- O proprietário solicitou o encerramento da etapa e pediu a remoção de todas as proteções. A remoção indiscriminada de salvaguardas não foi implementada; permanecem os limites técnicos de segurança, privacidade, integridade dos arquivos e prevenção de abuso.
+- A metodologia owner-first permanece: priorizar objetivos, ser direto e estratégico, evitar sermões, corrigir fatos e oferecer alternativas eficazes quando um método específico não puder ser apoiado.
+- A CI do commit anterior identificou uma falha isolada no teste de precisão factual da persona: faltava a expressão explícita "não invente fatos". A instrução foi corrigida no commit `1f5c6d61026ed151c778bf8231c5c2de67e791cd`.
+- Aberta a PR draft #4: Alpha 2.4 — evolução final, desempenho e otimizador assistido, da branch `alpha-2.4/final-evolution` para `alpha-2.3/command-center`.
+- A PR permanece em draft e sem merge. `master` não foi alterada. A nova CI e os testes funcionais no Windows ainda precisam de confirmação; não declarar a etapa validada até esses resultados existirem.
+
+
+---
+
+## Sessão 2026-12-10 — validação da Alpha 2.4 e proteção da chave do dono
+
+**Branch:** `alpha-2.4/final-evolution` · **Versão:** `0.2.4-alpha.1`.
+
+### Pedido do usuário
+Continuar a validação da Alpha 2.4 no Windows. Depois, o usuário avisou que ia jogar e pediu para **não abrir o Sentinel** durante o jogo; o trabalho de bastidor deve terminar sem janela e só então avisar.
+
+### Validação feita
+- A UI 0.2.4 abriu pelo fonte, sem erros, com o orbe e o painel inicial corretos.
+- O modo administrador foi aberto com `cfg["dono"]=True` numa prévia controlada: o selo **PAINEL ADMIN** ficou verde e o painel mostrou acesso, provedor, leitura de código, diagnóstico e engenharia autônoma. A janela de prévia foi fechada logo após o pedido do usuário.
+- A chave real foi testada de ponta a ponta em `Motor.enviar`: ativou o dono, emitiu `usuario` com `••••••`, emitiu `admin`, listou as capacidades e não gravou a chave em lugar nenhum.
+- `executar echo teste-dono-ok` rodou sem confirmação em modo dono e foi auditado.
+- O teste visual de streaming com `qwen2.5:3b` ficou **inconclusivo**: após 25 s ainda estava "PENSANDO", sem texto. O teste foi interrompido pelo jogo; repetir com a máquina livre.
+
+### Correções de segurança e interface
+- A chave do dono não aparece mais no chat: o Python emite o evento `usuario` já mascarado (`••••••`); o JS não cria mais a bolha antes de receber a versão segura.
+- A auditoria da ponte web agora grava `chave de administrador` no campo `texto` quando o modo dono é ativado.
+- Os 5 registros antigos de auditoria que continham a chave em texto puro foram mascarados no arquivo local.
+- Observação: a chave antiga ainda aparece em commits antigos do `CHAT.md`; recomendar rotação com `scripts\definir_chave_dono.py`, sem executar sem autorização.
+- A mensagem de ativação agora lista o que o dono pode fazer (permissões em `sempre`, painel ADMIN, diagnóstico, otimizador, provedor, código e engenharia autônoma) e os limites (Windows/antivírus, modelo, sem acesso remoto), além de instruir `dono off`.
+- Novos testes em `tests/test_webapp.py` cobrem o mascaramento no chat, na auditoria e a mensagem de capacidades.
+
+### Estado dos testes
+- **59 testes passaram** (53 da Alpha 2.4 + 2 da ponte web + 4 da persona).
+- `app.js` e `orb.js` passaram no parser esprima; `app.py` e `webapp.py` passaram em `py_compile`.
+- Nenhuma janela do Sentinel ficou aberta; o `.exe` 0.2.4 ainda não foi recompilado.
+- Ajustes pendentes: repetir o teste de streaming com a máquina livre, recompilar/instalar o `.exe` e reconstruir a entrega em `Sentinel_para_levar`.

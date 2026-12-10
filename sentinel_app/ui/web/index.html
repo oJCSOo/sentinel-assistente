@@ -22,12 +22,12 @@
       </svg>
       <div class="brandTxt">
         <b>SENTINEL</b>
-        <span>IA ASSISTENTE PESSOAL</span>
+        <span>SEU ASSISTENTE INTELIGENTE</span>
       </div>
     </div>
     <div class="drag pywebview-drag-region"></div>
     <div class="topRight">
-      <span id="iaTxt" class="ia"><i class="dot"></i> LOCAL</span>
+      <span id="iaTxt" class="ia"><i class="dot"></i> ASSISTENTE ATIVO</span>
       <button id="donoTag" class="tag hidden" type="button" title="Abrir painel exclusivo do administrador">PAINEL ADMIN</button>
       <span id="clock" class="clock">--:--</span>
       <button id="btnMin" class="win" title="Minimizar">&#8211;</button>
@@ -37,8 +37,8 @@
 
   <main id="stage">
     <div id="idle">
-      <div id="status">P R O N T O</div>
-      <div id="sub">Fale comigo.</div>
+      <div id="status">OLÁ, ESTOU AQUI</div>
+      <div id="sub">Como posso facilitar seu dia?</div>
       <div id="ctx"></div>
       <div class="chips">
         <button class="chip" data-cmd="meu dia">Meu dia</button>
@@ -166,6 +166,25 @@
       <article class="diagSubcard"><span class="adminLabel">PROCESSOS / MAIOR USO DE RAM</span><div id="diagProcesses" class="diagList">Aguardando coleta.</div></article>
     </div>
     <div id="diagHardware" class="diagHardware">Hardware: aguardando coleta.</div>
+  </section>
+  <section id="optimizerCard" class="optimizerCard">
+    <div class="selfDevHead">
+      <div>
+        <span class="adminLabel">OTIMIZAÇÃO ASSISTIDA</span>
+        <h3>Aplicativos em segundo plano</h3>
+        <p>Encontre aplicativos opcionais que podem estar consumindo memória. O Sentinel nunca encerra serviços do Windows ou processos críticos.</p>
+      </div>
+      <span class="optimizerBadge">CONTROLE DO PROPRIETÁRIO</span>
+    </div>
+    <div class="optimizerActions">
+      <button id="optimizerScan" class="adminAction">Analisar aplicativos</button>
+      <button id="optimizerCloseSelected" class="adminAction" disabled>Otimizar selecionados</button>
+      <span id="optimizerStatus" class="providerStatus">Aguardando análise.</span>
+    </div>
+    <div id="optimizerList" class="optimizerList">
+      <div class="optimizerEmpty">A análise identifica somente aplicativos opcionais conhecidos. Você escolhe individualmente o que encerrar.</div>
+    </div>
+    <p class="optimizerFoot">O encerramento é normal e individual, sempre com confirmação. Se houver downloads, chamadas ou arquivos não salvos, mantenha o aplicativo aberto. Não há encerramento forçado.</p>
   </section>
   <section id="selfDevCard" class="selfDevCard">
     <div class="selfDevHead">

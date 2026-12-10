@@ -9,6 +9,7 @@ import os
 import queue
 import threading
 import time
+import uuid
 import webbrowser
 
 import webview
@@ -67,20 +68,27 @@ class Motor(App):
 
     def _executar(self, fn, texto=None):
         dono_antes = bool(self.cfg.get("dono"))
+
+        def _rotulo_auditoria():
+            # Ativação do modo dono acontece pela chave: nunca gravar a chave.
+            if not dono_antes and bool(self.cfg.get("dono")):
+                return "chave de administrador"
+            return texto
+
         try:
             r = fn()
-            audit.registrar("execucao", texto=texto, resultado="ok",
+            audit.registrar("execucao", texto=_rotulo_auditoria(), resultado="ok",
                             detalhe=r, usuario=self.perfil.get("nome"))
             if r:
                 self.dizer(r)
             if dono_antes != bool(self.cfg.get("dono")):
                 self._evento("admin", ativo=bool(self.cfg.get("dono")))
         except PermissionError as e:
-            audit.registrar("execucao", texto=texto, resultado="negado",
+            audit.registrar("execucao", texto=_rotulo_auditoria(), resultado="negado",
                             detalhe=str(e), usuario=self.perfil.get("nome"))
             self.dizer(str(e), "erro")
         except Exception as e:
-            audit.registrar("execucao", texto=texto, resultado="erro",
+            audit.registrar("execucao", texto=_rotulo_auditoria(), resultado="erro",
                             detalhe=repr(e), usuario=self.perfil.get("nome"))
             self.dizer(f"Deu erro: {e}", "erro")
         finally:
@@ -101,6 +109,10 @@ class Motor(App):
         texto = (texto or "").strip()
         if not texto:
             return
+        # A chave do dono nunca deve aparecer no chat: a interface recebe o
+        # texto já mascarado pelo evento "usuario".
+        chave = identidade.e_chave_dono(texto)
+        self._evento("usuario", texto="\u2022\u2022\u2022\u2022\u2022\u2022" if chave else texto)
         if self.aguardando:
             h, self.aguardando = self.aguardando, None
             if h(texto):
@@ -113,7 +125,7 @@ class Motor(App):
         if n == "sair":
             return self.sair()
         threading.Thread(target=self._executar,
-                         args=(lambda: self.responder(texto), texto),
+                         args=(lambda: self.responder(texto, chave_verificada=chave), texto),
                          daemon=True).start()
 
     def sair(self):
@@ -132,6 +144,8 @@ class Api:
         raiz = os.path.abspath(os.path.join(AQUI, "..", ".."))
         self._autodesenvolvimento = Autodesenvolvimento(
             raiz, os.path.join(PASTA, "backups", "autodesenvolvimento"))
+        self._dev_jobs = {}
+        self._dev_jobs_lock = threading.Lock()
 
     # ------------------------------------------------------------- estado
     def estado(self):
@@ -220,6 +234,84 @@ class Api:
                 conteudo = arquivo.read(300000)
             return {"ok": True, "conteudo": conteudo}
         except OSError as erro:
+            return {"ok": False, "erro": str(erro)}
+
+    def autodesenvolvimento_iniciar(self, pedido):
+        """Inicia a geração em segundo plano e devolve imediatamente um identificador."""
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        pedido = (pedido or "").strip()
+        if not pedido:
+            return {"ok": False, "erro": "Descreva a melhoria desejada."}
+        identificador = uuid.uuid4().hex
+        with self._dev_jobs_lock:
+            antigos = sorted(self._dev_jobs.items(), key=lambda x: x[1].get("criado", 0))
+            for chave, job in antigos[:-8]:
+                if job.get("estado") in ("concluido", "erro"):
+                    self._dev_jobs.pop(chave, None)
+            self._dev_jobs[identificador] = {
+                "estado": "iniciando", "etapa": "iniciando",
+                "mensagem": "Preparando o engenheiro…", "criado": time.time()
+            }
+
+        def atualizar(etapa, mensagem):
+            with self._dev_jobs_lock:
+                job = self._dev_jobs.get(identificador)
+                if job:
+                    job.update(estado="executando", etapa=etapa, mensagem=mensagem)
+
+        def executar():
+            try:
+                resultado = self._autodesenvolvimento.propor(
+                    pedido, self._motor.cfg, progresso=atualizar)
+                with self._dev_jobs_lock:
+                    job = self._dev_jobs.get(identificador)
+                    if job:
+                        job.update(estado="concluido", etapa="concluido",
+                                   mensagem="Proposta pronta para revisão.", resultado=resultado)
+            except Exception as erro:
+                log(f"autodesenvolvimento assíncrono falhou: {erro!r}")
+                with self._dev_jobs_lock:
+                    job = self._dev_jobs.get(identificador)
+                    if job:
+                        job.update(estado="erro", etapa="erro", mensagem=str(erro))
+
+        threading.Thread(target=executar, name="SentinelDev", daemon=True).start()
+        return {"ok": True, "job_id": identificador}
+
+    def autodesenvolvimento_status(self, identificador):
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        with self._dev_jobs_lock:
+            job = self._dev_jobs.get(str(identificador or ""))
+            if not job:
+                return {"ok": False, "erro": "Tarefa não encontrada ou expirada."}
+            return {"ok": True, **dict(job)}
+
+    def otimizador_listar(self):
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        try:
+            from ..core import system_optimizer
+            return {"ok": True, "processos": system_optimizer.listar_candidatos()}
+        except Exception as erro:
+            return {"ok": False, "erro": str(erro)}
+
+    def otimizador_encerrar(self, pid, nome):
+        if not self._motor.cfg.get("dono"):
+            return {"ok": False, "erro": "Acesso restrito ao modo administrador."}
+        try:
+            from ..core import system_optimizer
+            resultado = system_optimizer.encerrar(pid, nome)
+            audit.registrar("otimizador_pc", texto=f"encerrar {nome} PID {pid}",
+                            resultado="ok" if resultado.get("ok") else "negado",
+                            detalhe=resultado.get("metodo") or resultado.get("erro"),
+                            usuario=self._motor.perfil.get("nome"))
+            return resultado
+        except Exception as erro:
+            audit.registrar("otimizador_pc", texto=f"encerrar PID {pid}",
+                            resultado="erro", detalhe=str(erro),
+                            usuario=self._motor.perfil.get("nome"))
             return {"ok": False, "erro": str(erro)}
 
     def autodesenvolvimento_propor(self, pedido):

@@ -1,5 +1,41 @@
 # Changelog
 
+## Atualização de metodologia — 2026-12-09
+- Personalidade centralizada em `sentinel_app/ai/persona.py` e compartilhada pelos provedores local (Ollama) e em nuvem.
+- O Sentinel agora prioriza os objetivos do proprietário, recomenda caminhos eficazes e evita sermões/julgamentos desnecessários; mantém precisão factual, distingue lei de opinião e explica riscos sem generalizações.
+- Mantidos limites contra facilitação de abuso de menores, violência, fraude, invasão, roubo de credenciais e dano deliberado. Autoridade administrativa do dono não é apresentada como poder de remover limites externos ao aplicativo.
+- Adicionados testes automatizados para a metodologia e suas salvaguardas.
+
+
+## [0.2.4-alpha.1] - 2026-12-09
+
+### Alpha 2.4 — evolução final da primeira etapa
+- Nova experiência visual do Sentinel: hierarquia mais limpa, textos amigáveis, chat em cartões legíveis, compositor arredondado, painel administrativo em gaveta responsiva e ajustes para telas menores.
+- Streaming de Ollama e provedores compatíveis agora lê eventos SSE com chunk_size=1 para reduzir buffering e exibir os primeiros fragmentos assim que chegam.
+- Autodesenvolvimento agora roda em tarefa de segundo plano, com status consultável e progresso visível na interface; a UI não fica bloqueada esperando a chamada longa.
+- Contexto de código passou a ser selecionado por relevância de caminhos/nomes e arquivos centrais, em vez de enviar os primeiros arquivos encontrados aleatoriamente.
+- Limites do plano ajustados para até 8 arquivos; geração local/nuvem tem teto de saída menor para reduzir latência e propostas excessivamente grandes.
+- Novo otimizador administrativo: lista apenas processos de aplicativos opcionais conhecidos (Discord, Spotify, Steam, Epic Games Launcher, Battle.net, Teams, WhatsApp e Telegram).
+- Pode encerrar aplicativos individualmente ou em lote após confirmação explícita; usa terminate/wait normal, nunca força kill e não toca em processos/serviços críticos do Windows.
+- Novos testes cobrem allowlist, bloqueio de processos protegidos, verificação de identidade do processo e encerramento gracioso.
+- Versão atualizada para 0.2.4-alpha.1.
+
+### Complemento 2026-12-10 — modo dono e validação no Windows
+- A mensagem de ativação do modo dono agora lista capacidades e limites e ensina `dono off`.
+- A chave do dono é mascarada no chat (`••••••`) e na auditoria (`chave de administrador`); registros antigos com a chave em texto puro foram saneados no arquivo local.
+- A bolha da mensagem do usuário passou a ser criada por evento do Python, garantindo que a chave nunca seja exibida antes do mascaramento.
+- Novos testes de ponte web cobrem o mascaramento e a mensagem de capacidades; total: 59 testes.
+- Correção da persona para conter explicitamente "não invente fatos" e "não invente proibições"; o commit anterior dizia ter corrigido, mas estava vazio e o teste falhava.
+- UI 0.2.4 e painel ADMIN validados no Windows; streaming com o modelo 3b ficou inconclusivo e será repetido com a máquina livre.
+
+### Limites honestos
+- Streaming mais rápido melhora a chegada dos fragmentos na tela, não a velocidade de inferência do modelo.
+- O autodesenvolvimento ainda depende da velocidade/capacidade do provedor escolhido; modelos locais pequenos podem continuar lentos ou produzir código limitado.
+- Otimização não faz overclock, não desativa serviços, não mexe no registro, não encerra navegadores ou programas fora da allowlist.
+- Nenhum processo é encerrado silenciosamente. A seleção e confirmação do proprietário são obrigatórias.
+- Teste visual e operacional no Windows permanece pendente até o usuário atualizar a branch.
+
+
 ## [0.2.3-alpha.1] - 2026-12-09
 
 ### Alpha 2.3 — Centro de Comando
